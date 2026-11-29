@@ -15,7 +15,7 @@ how each part is built, and the checks a change passes before anyone is shown it
 - **The home page** (`home.js`) is a nerd window: every ability is a pane (see Parts). The logo in its own pane, the
   one thing on the site that is centred; beside it the install pane with "Shells. Agents. You decide." (the line on
   the logo), one paragraph, the install command with a filled Copy and the fine print. Then nerd's own recording
-  (a video, `brand/nerd-demo.mp4` on the dark theme and `brand/nerd-demo-light.mp4`, nerd in its light theme, on the light one, with the same Pause and Restart a plugin's recording has), agents, isolation, the log with a line for every way out,
+  (a video, `brand/nerd-demo.mp4` on the dark theme and `brand/nerd-demo-light.mp4`, nerd in its light theme, on the light one, with the same Pause and Restart a plugin's recording has; it starts by itself, and the logo placeholder of a plugin without a recording covers it while it stands at its start or cannot be loaded), agents, isolation, the log with a line for every way out,
   plugins from the catalog, messages, sessions, the menu, search, limits and the start. Every way out nerd's README
   marks `<!-- egress:… -->` has its line or pane there (`EGRESS` in `home.js`); the build stops otherwise. What a
   pane draws (a list of agents, a menu, a search) is an example in nerd's own formats; a claim is in its paragraph.

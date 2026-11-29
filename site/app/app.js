@@ -82,7 +82,7 @@
   const vidTheme = (v) => { const u = v.dataset[root.dataset.theme]; if (!u || v.getAttribute('src') === u) return; const on = !v.paused, d = document.querySelector(`[data-dur="${v.id}"]`); if (d) d.textContent = ''; v.preload = 'metadata'; v.src = u; if (on) v.play().catch(() => {}); };
   function hydrate() {
     $$('#main [data-cast]').forEach(mount);
-    // a video's own Pause button says what a click does; nothing moves for a visitor who asked for less motion
+    // a video's own Pause button says what a click does; it starts by itself, as a plugin's recording does
     $$('#main video[id]').forEach((v) => {
       const b = $(`[data-vid="${v.id}"][data-act="toggle"]`), set = () => { if (b) b.textContent = v.paused ? 'Play' : 'Pause'; };
       vidTheme(v); v.preload = 'metadata';
@@ -90,7 +90,16 @@
       v.addEventListener('loadedmetadata', dur); dur();
       v.addEventListener('play', set); v.addEventListener('pause', set);
       v.removeAttribute('controls');
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) v.play().catch(() => {});
+      // the logo placeholder covers a recording that stands at its start or cannot be loaded
+      const box = v.closest('.hp-recbox'), note = box && box.querySelector('.noshot small');
+      // each time it appears its bands shift another way: a plugin's placeholder differs by the plugin's name, this one by chance
+      const shake = () => { const G = R.GLITCH, r = Math.floor(Math.random() * G.length), s = Math.random() < 0.5 ? 1 : -1; box.querySelectorAll('.gl i').forEach((i, k) => { i.style.transform = `translateX(${G[(k + r) % G.length] * s}%)`; }); };
+      const cover = (c, t) => { if (!box) return; box.classList.remove('idle', 'gone'); if (c) { shake(); box.classList.add(c); note.textContent = t; } };
+      v.addEventListener('playing', () => cover());
+      v.addEventListener('pause', () => { if (!v.currentTime) cover('idle', 'paused'); });
+      v.addEventListener('error', () => cover('gone', 'recording unavailable'));
+      if (v.paused) cover('idle', 'paused');
+      v.play().catch(() => {});
       set();
     });
     styleBands();

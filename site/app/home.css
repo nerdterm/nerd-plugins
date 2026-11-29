@@ -97,6 +97,10 @@
 .hp pre.box { line-height: var(--s4); font-family: Menlo, var(--mono); }
 .hp .ctl { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); align-items: center; color: var(--faint); }
 .hp-rec { display: block; width: 100%; height: auto; border: 1px solid var(--border); }
+/* the placeholder a plugin without a recording has, over a recording that stands at its start or cannot be loaded */
+.hp-recbox { position: relative; }
+.hp-recbox .noshot { position: absolute; inset: 0; margin: 0; aspect-ratio: auto; border: 1px solid var(--border); display: none; }
+.hp-recbox.idle .noshot, .hp-recbox.gone .noshot { display: flex; }
 .hpl { display: grid; gap: 0; }
 .hpl div { display: flex; gap: var(--s3); justify-content: space-between; white-space: nowrap; overflow: hidden; line-height: var(--line); }
 .hpl span:last-child { color: var(--faint); overflow: hidden; text-overflow: ellipsis; font-family: var(--text-face); }
