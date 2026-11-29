@@ -5,7 +5,7 @@
   const EGRESS = { 'git-fetch': 'git', 'release-check': 'release', ssh: 'ssh', 'plugin-network': 'proxy', 'pane-network': 'panenet', link: 'link', clipboard: 'clip', 'agent-inbox': 'inbox', pane: 'prog', 'sandbox-off': 'key' };
 
   (globalThis.NERD_HOMES ||= {}).home = (rt, api) => {
-    const { esc, all, INSTALL, BREW, copyBtn, pluginHref } = api;
+    const { esc, all, INSTALL, BREW, copyBtn, pluginHref, sketchHtml } = api;
     const cmd = (t, cls = '') => `<div class="cmd ${cls}"><code>${esc(t).replace(/\//g, '/<wbr>').replace(/([^/>]+ \| \S+)$/, '<span class="nw">$1</span>')}</code>${copyBtn(t)}</div>`;
     const eg = (k) => { const m = Object.keys(EGRESS).find((x) => EGRESS[x] === k); return m ? ` data-egress="${m}"` : ''; };
     // a pane: its name in the border, on the right a fact where there is one, a heading and its body; the one under the pointer is the active one
@@ -21,8 +21,8 @@
       <p class="lead">A terminal multiplexer that shows what your AI agents are doing, and lets you decide what each of them can reach.</p>
       ${cmd(INSTALL, 'go')}
       <p class="fine">or <code>${esc(BREW)}</code> · macOS, Apple Silicon · MIT, open source</p></section>`;
-    // nerd's own recording, one per theme (brand/nerd-demo.mp4 dark, nerd-demo-light.mp4 light). As served it has the browser's controls; app.js picks the file, starts it and swaps the controls for the same Pause and Restart a plugin's recording has
-    const recP = pane('w4 r2', 'recording', 'a real session', '', `<video id="demo" class="hp-rec snap4" src="/brand/nerd-demo.mp4" data-dark="/brand/nerd-demo.mp4" data-light="/brand/nerd-demo-light.mp4" width="2350" height="1332" controls preload="none" muted loop playsinline aria-label="nerd running Claude Code: the sidebar shows it working, it asks for permission and rises to needs you, a plugin previews a file, the pane is isolated to its folder"></video>
+    // nerd's own recording, one per theme (brand/nerd-demo.mp4 dark, nerd-demo-light.mp4 light). It starts by itself, as a plugin's recording does; while it stands at its start or cannot be loaded, the logo placeholder covers it. As served it has the browser's controls; app.js picks the file and swaps the controls for the same Pause and Restart a plugin's recording has
+    const recP = pane('w4 r2', 'recording', 'a real session', '', `<div class="hp-recbox"><video id="demo" class="hp-rec snap4" src="/brand/nerd-demo.mp4" data-dark="/brand/nerd-demo.mp4" data-light="/brand/nerd-demo-light.mp4" width="2350" height="1332" controls autoplay muted loop playsinline aria-label="nerd running Claude Code: the sidebar shows it working, it asks for permission and rises to needs you, a plugin previews a file, the pane is isolated to its folder"></video>${sketchHtml({ name: 'nerd' }, false, 'paused')}</div>
       <div class="ctl"><button class="btn sm" data-vid="demo" data-act="toggle">Pause</button><button class="btn sm" data-vid="demo" data-act="restart">Restart</button><span data-dur="demo"></span></div>
       <p>Claude Code works, asks for permission and rises to “needs you”. A plugin previews a file. The pane is isolated to its folder.</p>`);
     const agentsP = pane('w2', 'agents', '21 recognised', 'Who needs you', `${rows([['● claude', 'asks to run a command', 'a'], ['◐ codex', 'working', 'w'], ['◐ gemini', 'working', 'w'], ['✓ claude', 'finished', 'd']])}
