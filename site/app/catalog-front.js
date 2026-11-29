@@ -1,4 +1,4 @@
-// The catalog's front page, built like the home page: what plugins are, what any plugin may do as plain rows, then the
+// The catalog's front page, built like the home page: what plugins are, what any plugin may do as panes, then the
 // catalog itself. Everything about a plugin comes from the catalog; what a plugin may do comes from docs/plugins.md.
 (() => {
   (globalThis.NERD_VIEWS ||= {}).catalog = (rt, api) => {

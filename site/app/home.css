@@ -94,7 +94,7 @@
 .hp-logo .h-logo { width: min(100%, 432px); }
 .hp-logo .h-logo img { display: block; width: 100%; height: auto; }
 :root:not([data-theme="dark"]) .hp-logo .dk, :root[data-theme="dark"] .hp-logo .lt { display: none; }
-.hp pre.box { line-height: 1.25; font-family: Menlo, var(--mono); }
+.hp pre.box { line-height: var(--s4); font-family: Menlo, var(--mono); }
 .hp .ctl { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); align-items: center; color: var(--faint); }
 .hp-rec { display: block; width: 100%; height: auto; border: 1px solid var(--border); }
 .hpl { display: grid; gap: 0; }
@@ -109,7 +109,7 @@
 .hp-lim { list-style: none; padding: 0 !important; display: grid; gap: var(--s2); }
 .hp-lim li { margin: 0; }
 .hp-links { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); }
-/* a block cursor after the install command, as in a pane waiting for a key */
+/* a block cursor after the install command, as in a pane waiting for a key: one cell wide, a little taller than a letter and dropped to sit on the line's descenders */
 .hp-inst .cmd code::after { content: ""; display: inline-block; width: 1ch; height: 1.15em; margin-left: .6ch; vertical-align: -.2em; background: var(--accent); animation: hpblink 1.1s steps(1) infinite; }
 @keyframes hpblink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .hp-inst .cmd code::after { animation: none; } }

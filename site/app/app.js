@@ -78,8 +78,8 @@
   const SNAP = '.h-logo, .still-box, .snap4';
   const snap = (t) => { t.style.height = ''; const h = t.getBoundingClientRect().height, s = Math.ceil(h / 4 - 1e-3) * 4; if (s - h > 0.01) t.style.height = s + 'px'; const c = t.firstElementChild; if (c && !c.dataset.snapped) { c.dataset.snapped = 1; snapRO.observe(c); } };
   const snapRO = new ResizeObserver((es) => es.forEach(({ target: t }) => snap(t.matches(SNAP) ? t : t.parentElement)));
-  // a recording made in each of nerd's themes follows the site's theme; a paused one stays paused
-  const vidTheme = (v) => { const u = v.dataset[root.dataset.theme]; if (!u || v.getAttribute('src') === u) return; const p = v.paused && v.currentTime > 0; v.src = u; if (p) v.pause(); };
+  // a recording made in each of nerd's themes follows the site's theme; only one that was playing plays on
+  const vidTheme = (v) => { const u = v.dataset[root.dataset.theme]; if (!u || v.getAttribute('src') === u) return; const on = !v.paused; v.src = u; if (on) v.play().catch(() => {}); };
   function hydrate() {
     $$('#main [data-cast]').forEach(mount);
     // a video's own Pause button says what a click does; nothing moves for a visitor who asked for less motion
@@ -89,7 +89,8 @@
       const d = $(`[data-dur="${v.id}"]`), dur = () => { if (d && v.duration) d.textContent = Math.round(v.duration) + ' s'; };
       v.addEventListener('loadedmetadata', dur); dur();
       v.addEventListener('play', set); v.addEventListener('pause', set);
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) v.pause();
+      v.removeAttribute('controls');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) v.play().catch(() => {});
       set();
     });
     styleBands();

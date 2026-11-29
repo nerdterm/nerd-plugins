@@ -392,7 +392,7 @@
         <h2>nerd</h2>
         <p>nerd is a terminal multiplexer for AI agents on macOS. It runs your shells and coding agents side by side in panes and tabs, and shows in a sidebar which one is working, which is waiting for you and which has finished. Panes live in a background server, so closing the window or rebooting loses neither the layout nor the pane text. <a href="${NERD_REPO}" rel="noopener">nerd on GitHub</a></p>
         <h2>This site</h2>
-        <p>nerdterm.dev is made by Evgeniy Kovrov (<a href="https://github.com/nyxene" rel="noopener">github.com/nyxene</a>), a private person, as a personal, non-commercial open-source project; no money is taken. Its pages about nerd are built from nerd's README, docs, changelog and SECURITY.md; the home page's plan and the Security page's summary are written for this site from them. The plugin catalog is built from <a href="${CATALOG_REPO}" rel="noopener">github.com/nerdterm/nerd-plugins</a> and is also published as <a href="/catalog.json">catalog.json</a>.</p>
+        <p>nerdterm.dev is made by Evgeniy Kovrov (<a href="https://github.com/nyxene" rel="noopener">github.com/nyxene</a>), a private person, as a personal, non-commercial open-source project; no money is taken. Its pages about nerd are built from nerd's README, docs, changelog and SECURITY.md; the home page's panes and the Security page's summary are written for this site from them. The plugin catalog is built from <a href="${CATALOG_REPO}" rel="noopener">github.com/nerdterm/nerd-plugins</a> and is also published as <a href="/catalog.json">catalog.json</a>.</p>
         <h2>Principles</h2>
         <ul class="plain">
           <li>No accounts.</li>
