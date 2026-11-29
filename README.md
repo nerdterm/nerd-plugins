@@ -174,6 +174,6 @@ reaches the site with the next run. `git`, `node` and `gtar` (GNU tar, which `ac
 macOS) are the runner's. The deploy job runs on a GitHub-hosted Linux runner with only
 `pages: write` and `id-token: write`; the repository's Pages source is GitHub Actions.
 
-`.github/workflows/install-sh.yml` checks, daily at 05:41 UTC and after every site build, that the `install.sh`
+`.github/workflows/install-sh.yml` checks, daily at 05:41 UTC, after every successful run of `pages` and when the maintainer runs it by hand, that the `install.sh`
 nerdterm.dev serves is byte for byte the `install.sh` of nerd's latest release tag. It reads only public data and
 changes nothing; a red run is the alarm.
