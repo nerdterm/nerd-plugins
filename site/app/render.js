@@ -84,10 +84,12 @@
       }).join('')}</span>`;
     };
     const riskHtml = (n, w) => `<span class="risk r${esc(n)}">${esc(w || RISKW[n])}</span>`;
+    // the page's primary frame names the page: its title is the page's one h1
     const frame = (t, body, o = {}) =>
-      `<section class="frame ${o.cls || ''}"${o.id ? ` id="${o.id}"` : ''}><h2 class="t">${t}</h2>${o.r ? `<span class="t r">${o.r}</span>` : ''}${o.tabs || ''}<div class="body">${body}</div></section>`;
+      `<section class="frame ${o.cls || ''}"${o.id ? ` id="${o.id}"` : ''}>${/\bprimary\b/.test(o.cls || '') ? `<h1 class="t">${t}</h1>` : `<h2 class="t">${t}</h2>`}${o.r ? `<span class="t r">${o.r}</span>` : ''}${o.tabs || ''}<div class="body">${body}</div></section>`;
     const copyBtn = (text) => `<button class="btn" data-copy="${esc(text)}">Copy</button>`;
-    const cmdBox = (text) => `<div class="cmd"><code>${esc(text)}</code>${copyBtn(text)}</div>`;
+    // a long command breaks after its slashes and keeps `install.sh | sh` together, as on the home page
+    const cmdBox = (text) => `<div class="cmd"><code>${esc(text).replace(/\//g, '/<wbr>').replace(/([^/>]+ \| \S+)$/, '<span class="nw">$1</span>')}</code>${copyBtn(text)}</div>`;
     const listHref = (over, base) => {
       const p = new URLSearchParams(base ? base.toString() : '');
       for (const [k, v] of Object.entries(over)) {
@@ -252,7 +254,7 @@
           <dt>review</dt><dd>${esc(v.mark)}: ${esc((MARK[v.mark] || ['', ''])[1].replace(/^\w+: /, ''))}</dd>
           ${v.pr ? `<dt>pull request</dt><dd><a href="${esc(v.pr)}" rel="noopener">${esc(v.pr.replace(/^.*\/pull\//, '#'))} in the catalog</a></dd>` : ''}
         </dl>
-        <p class="note">The full receipt of each check will appear here once the review publishes it.</p>
+        <p class="note">The checks’ full output is in the catalog repository’s Actions, in the run that listed the release, for as long as GitHub keeps it (about 90 days).</p>
         <p><a href="/plugins/review/">How review works</a></p>`;
     }
     function pluginView(rt) {
@@ -267,7 +269,7 @@
       let body = '';
       if (sub === 'overview') {
         const notices = [
-          rv && rv.current ? `<p class="notice bad"><b>Revoked.</b> The catalog ${rv.level === 'hard' ? 'revoked' : 'warns about'} ${esc(rv.release)}${rv.on ? ` on ${fmtShort(rv.on)}` : ''}: ${esc(rv.why)}. ${rv.level === 'hard' ? 'nerd will not run it. Do not install it.' : 'nerd warns whoever has it.'}</p>` : '',
+          rv && rv.current ? `<p class="notice bad"><b>Revoked.</b> The catalog ${rv.level === 'hard' ? 'revoked' : 'warns about'} ${esc(rv.release)}${rv.on ? ` on ${fmtShort(rv.on)}` : ''}: ${esc(rv.why)}. ${rv.level === 'hard' ? 'nerd turns it off at the next Refresh catalog. Do not install it.' : 'nerd warns whoever has it at the next Refresh catalog.'}</p>` : '',
           p.unavailable ? '<p class="notice warn"><b>Source unavailable at build time.</b> The catalog could not read this release from its repository when this page was built, so what it may do in detail, its README and its recording are not shown. Its risk level and review mark are the catalog’s.</p>' : '',
         ].join('');
         body = `${notices}<p class="sum">${esc(p.summary)}</p>
@@ -331,7 +333,7 @@
         `<div class="prose">
         ${step(1, 'An author opens a pull request', '<p>It adds or changes one file, <code>plugins/&lt;name&gt;.json</code>, that names a release tag and the commit it points at. nerd installs exactly that commit and refuses when the tag no longer points at it.</p>')}
         ${step(2, 'The checks run', `<p>They run on a fresh GitHub-hosted Mac, from the catalog’s own scripts, with no token and no secrets, never from the plugin’s. A failed check stops the pull request.</p>
-          <ul class="plain"><li>The manifest is valid and the risk level is computed from it.</li><li>The licence is an open source one.</li><li>No compiled binaries, no file over 1 MB that is not text, no minified line, no long encoded blob. This is a heuristic, not a proof.</li><li>Every package manifest has a lockfile that pins exact versions.</li><li>OSV-Scanner for known vulnerabilities and malicious packages; GuardDog, YARA and Gitleaks over the files.</li></ul>`)}
+          <ul class="plain"><li>The manifest is valid and the risk level is computed from it.</li><li>The licence is an open source one.</li><li>No compiled binaries, no file over 1 MB that is not text, no minified line, no long encoded blob. This is a heuristic, not a proof.</li><li>Every package manifest has a lockfile that pins exact versions.</li><li>OSV-Scanner for known vulnerabilities and malicious packages; YARA and Gitleaks over the files, and GuardDog over an npm or Python package.</li></ul>`)}
         ${step(3, 'The trial in the sandbox', '<p>The plugin runs in nerd’s sandbox with no network, even when its manifest names hosts, and nowhere to write but a temporary data folder. The report says whether it connected, what it registered, how it ended and what it printed. macOS does not let the review read the sandbox’s own list of what it denied, so that list is not in the report.</p>')}
         ${step(4, 'The decision', '<p>The risk level decides who looks next.</p>')}
         </div>
@@ -339,7 +341,7 @@
           <div class="frame chk"><h3 class="t">checked</h3><div class="body prose"><p>The plugin is at level 0, it only shows things. Every check passed and its level did not rise. It is labelled automatically; nobody read the code. A pull request, an entry’s change or a new entry, qualifies only when it comes from the GitHub account that owns the repository its url names, so an organisation’s plugin always goes to the maintainer.</p></div></div>
           <div class="frame rev"><h3 class="t">reviewed</h3><div class="body prose"><p>Everything else: a plugin that writes files, reaches the network or hooks into an agent, or whose level rose. The catalog maintainer reads it and approves it by hand. The maintainer may ask for an AI analysis; it can only add findings and cannot approve anything.</p></div></div>
         </div>
-        <div class="prose">${step(5, 'After it is listed', '<p>Each new release goes through the same pipeline again. A release can be revoked: a hard revocation makes nerd turn the plugin off until it is updated or removed, a soft one warns the people who have it.</p>')}</div>`, { cls: 'fill primary', r: 'review' });
+        <div class="prose">${step(5, 'After it is listed', '<p>Each new release goes through the same pipeline again. A release can be revoked: a hard revocation makes nerd turn the plugin off at the next Refresh catalog, until it is updated or removed; a soft one warns the people who have it then. nerd never fetches the catalog on its own.</p>')}</div>`, { cls: 'fill primary', r: 'review' });
       const levels = frame('risk levels',
         `<table class="rtab">${RISKW.map((w, i) => `<tr><td class="risk r${i}">${i}</td><td>${w}</td><td class="muted">${['It adds previews, panels, top-row text or menu commands, and nothing more.', 'It may write files.', 'It may reach the hosts and ports its manifest names, or this Mac’s own services.', 'It hooks into a coding agent.'][i]}</td></tr>`).join('')}</table>
         <h3 class="sect">What a mark does not say</h3><p class="note flat">The checks look for known problems. They do not prove a plugin is good. That is why a plugin shows what it may do, in rooms, next to the mark.</p>
@@ -368,7 +370,7 @@
       const side = frame('the entry',
         `<p class="note lead5">One file per plugin, named after its manifest.</p><div class="cmd"><code class="pre">${esc(entry)}</code></div>${copyBtn(entry)}
         <p class="note">nerd installs exactly <code>commit</code>. <code>risk</code> is what <code>nerd --plugin-check --json</code> says; nerd recomputes it and refuses an entry that disagrees. Open the pull request with <code>"review": "checked"</code>: the review sets the real mark, not you.</p>
-        <h3 class="sect">What happens next</h3><p class="note flat">The review runs. A plugin that only shows things gets the mark <b>checked</b> by itself; any other gets <b>reviewed</b> after the maintainer reads it. <a href="/plugins/review/">How review works</a>.</p>
+        <h3 class="sect">What happens next</h3><p class="note flat">The review runs. A plugin that only shows things, submitted by its repository’s owner, gets the mark <b>checked</b> by itself; any other gets <b>reviewed</b> after the maintainer reads it. <a href="/plugins/review/">How review works</a>.</p>
         <h3 class="sect">Featured</h3><p class="note flat">Set by the catalog’s maintainer, not by you.</p>`, { r: 'plugins/name.json' });
       return { html: `<div class="page p-two p-ad"><div class="col">${steps}</div><div class="col">${side}</div></div>` };
     }
@@ -379,8 +381,8 @@
         <div class="cells">
           ${cell('A sandbox for every plugin', `Every plugin runs in nerd’s macOS sandbox. Besides showing things in nerd and writing its own data folder, it writes only to the folders its manifest names, reaches the network only as its manifest names and speaks only for the agents it names. Reading is wider, as for any program you run: the command lines and environments of your other programs, so a key in an environment variable is readable to it, and your files except those <a href="/docs/plugins/#roles-and-authorization">the plugin guide</a> names: ${DOCS.pluginReads.html}. ${DOCS.pluginReads.otherHtml}`)}
           ${cell('You see it before you install', 'A plugin’s page shows four rooms: what it shows in nerd, your files, the network and coding agents. A room it may enter is lit and says what it may do there; the others say walled off. nerd shows the same before it installs anything, and installs nothing until you say yes.')}
-          ${cell('Every release is checked', 'A plugin that only shows things is checked automatically and marked checked. Every other plugin, and any release that may do more than the one before, is read by the catalog’s maintainer and marked reviewed. <a href="/plugins/review/">How review works</a>.')}
-          ${cell('Updates only on your button', 'nerd installs a plugin’s newer release only when you ask for it, and asks again when that release can do more than the one before. A release the catalog revokes is turned off, or you are warned, depending on how it was revoked.')}
+          ${cell('Every release is checked', 'A plugin that only shows things, submitted by its repository’s owner, is checked automatically and marked checked. Every other plugin, and any release that may do more than the one before, is read by the catalog’s maintainer and marked reviewed. <a href="/plugins/review/">How review works</a>.')}
+          ${cell('Updates only on your button', 'nerd installs a plugin’s newer release only when you ask for it, and asks again when that release can do more than the one before. A release the catalog revokes is turned off, or you are warned, depending on how it was revoked, the next time you choose Refresh catalog; nerd never fetches the catalog on its own.')}
         </div>
         <p>The catalog is open source, and so is every plugin in it. <a href="/plugins/add/">Add your plugin</a>, or read <a href="${CATALOG_REPO}" rel="noopener">the catalog’s repository</a>.</p>`);
     }
@@ -390,13 +392,13 @@
         <h2>nerd</h2>
         <p>nerd is a terminal multiplexer for AI agents on macOS. It runs your shells and coding agents side by side in panes and tabs, and shows in a sidebar which one is working, which is waiting for you and which has finished. Panes live in a background server, so closing the window or rebooting loses neither the layout nor the pane text. <a href="${NERD_REPO}" rel="noopener">nerd on GitHub</a></p>
         <h2>This site</h2>
-        <p>nerdterm.dev is made by Evgeniy Kovrov (<a href="https://github.com/nyxene" rel="noopener">github.com/nyxene</a>), a private person, as a personal, non-commercial open-source project; no money is taken. Its pages about nerd are built from nerd's own README and changelog, so they say what the repository says. The plugin catalog is built from <a href="${CATALOG_REPO}" rel="noopener">github.com/nerdterm/nerd-plugins</a> and is also published as <a href="/catalog.json">catalog.json</a>.</p>
+        <p>nerdterm.dev is made by Evgeniy Kovrov (<a href="https://github.com/nyxene" rel="noopener">github.com/nyxene</a>), a private person, as a personal, non-commercial open-source project; no money is taken. Its pages about nerd are built from nerd's README, docs, changelog and SECURITY.md; the home page's panes and the Security page's summary are written for this site from them. The plugin catalog is built from <a href="${CATALOG_REPO}" rel="noopener">github.com/nerdterm/nerd-plugins</a> and is also published as <a href="/catalog.json">catalog.json</a>.</p>
         <h2>Principles</h2>
         <ul class="plain">
           <li>No accounts.</li>
           <li>No cookies.</li>
-          <li>No analytics and no download counts.</li>
-          <li>nerd reads the catalog only when you choose Refresh catalog.</li>
+          <li>No analytics. This site counts no downloads.</li>
+          <li>nerd fetches the catalog only when you choose Refresh catalog or run <code>nerd --plugin-catalog</code>.</li>
         </ul>`);
     }
 
@@ -416,17 +418,18 @@
       return textPage('privacy', `
         <p>This page sets no cookies and has no accounts.</p>
         <h2>What stays in your browser</h2>
-        <p>Two things in localStorage, and nothing else. They never leave your browser.</p>
+        <p>Two things in localStorage and one in sessionStorage, and nothing else. They never leave your browser.</p>
         <ul class="plain">
           <li><code>${THEME_KEY}</code>: whether you chose System, Light or Dark.</li>
           <li><code>${RECENT_KEY}</code>: the names of the last plugins you opened, up to six, for the recently viewed list.</li>
+          <li><code>nerd-site-panel</code>, in sessionStorage until the tab closes: whether the side panel had the focus and where it was scrolled.</li>
         </ul>
         <h2>What it loads</h2>
         <p>Only files from this site. Its Content-Security-Policy allows nothing from other hosts, so no font, script, image or counter is fetched from anywhere else. Links to GitHub leave this site only when you click them.</p>
         <h2>Stars</h2>
         <p>The star counts come from GitHub through the catalog’s repository, once a day. This page asks GitHub nothing.</p>
         <h2>Analytics</h2>
-        <p>None. Downloads are not counted.</p>
+        <p>None. This site counts no downloads; GitHub keeps its own public count of each release file’s downloads.</p>
         <h2>Hosting</h2>
         <p>The site is hosted on GitHub Pages. GitHub logs visitors’ IP addresses for security and operations, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub’s General Privacy Statement</a>. The site itself sets no cookies, has no analytics and loads nothing from other hosts.</p>`);
     }

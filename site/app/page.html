@@ -8,6 +8,8 @@
 <title>@@TITLE@@</title>
 <link rel="canonical" href="@@URL@@">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#fafafb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131417" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="nerd">
 <meta property="og:title" content="@@TITLE@@">
@@ -32,7 +34,7 @@
   <header id="bar">
     <button class="btn" id="drawerBtn" aria-controls="tree" aria-expanded="false" aria-label="Menu">Menu</button>
     <a class="brand" href="/" aria-label="nerd, home">@@WORDMARK@@</a>
-    <div id="tq" role="search"><label class="tqf"><span aria-hidden="true">/</span><input id="tqIn" type="search" autocomplete="off" spellcheck="false" placeholder="search docs, settings, plugins" aria-label="Search nerdterm.dev" aria-controls="tqList"></label><div id="tqList" role="listbox" hidden></div></div>
+    <div id="tq" role="search"><label class="tqf"><span aria-hidden="true">/</span><input id="tqIn" type="search" autocomplete="off" spellcheck="false" placeholder="search docs, settings, plugins" aria-label="Search nerdterm.dev" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="tqList"></label><div id="tqList" role="listbox" hidden></div></div>
   </header>
   <aside id="tree" class="frame" aria-label="Site"><h2 class="t">nav</h2><div class="body">@@TREE@@</div></aside>
   <main id="main">@@MAIN@@</main>

@@ -42,7 +42,7 @@
 .pg-doc .table { overflow-x: auto; margin: var(--s3) 0; border: 1px solid var(--border); max-width: 100%; }
 .pg-doc table { border-collapse: collapse; width: 100%; }
 .pg-doc th, .pg-doc td { text-align: left; vertical-align: top; padding: var(--s1) var(--s3); border-bottom: 1px solid var(--border); line-height: round(up, 1.55em, 4px); }
-.pg-doc th { color: var(--muted); font-weight: 700; white-space: nowrap; }
+.pg-doc th { color: var(--muted); font-weight: 700; }
 .pg-doc tr:last-child td { border-bottom: 0; }
 .pg-doc td + td, .pg-doc th + th { min-width: 20ch; }
 .pg-doc td code { border: 0; padding: 0; font-weight: 600; overflow-wrap: normal; }
