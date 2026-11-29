@@ -190,7 +190,7 @@
     // each plugin's bands are pushed its own way, from its name, so a grid of them does not repeat one picture
     const glitchOf = (name) => { let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0; const r = h % GLITCH.length; return GLITCH.map((_, k) => GLITCH[(k + r) % GLITCH.length] * (h & 1 ? 1 : -1)); };
     // the page's style-src allows no style attribute: each band gets its clip and push from app.js, after it is drawn
-    const sketchHtml = (p, big, note = 'no recording yet') => `<div class="noshot${big ? ' big snap4' : ''}" role="img" aria-label="${esc(p.name)}: ${note}"><div class="gl">${glitchOf(p.name).map((o, k) => `<i data-k="${k}" data-o="${o}"></i>`).join('')}</div><small>${note}</small></div>`;
+    const sketchHtml = (p, big, note = 'no recording yet') => `<div class="noshot${big ? ' big snap4' : ''}" role="img" aria-label="${esc(p.name)}: ${esc(note)}"><div class="gl">${glitchOf(p.name).map((o, k) => `<i data-k="${k}" data-o="${o}"></i>`).join('')}</div><small>${esc(note)}</small></div>`;
 
     const listViewOf = (q) => (['list', 'wide', 'grid'].includes(q.get('view')) ? q.get('view') : 'list');
     function filterBar(rt) {

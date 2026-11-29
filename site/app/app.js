@@ -82,6 +82,7 @@
   const vidTheme = (v) => { const u = v.dataset[root.dataset.theme]; if (!u || v.getAttribute('src') === u) return; const on = !v.paused, d = document.querySelector(`[data-dur="${v.id}"]`); if (d) d.textContent = ''; v.preload = 'metadata'; v.src = u; if (on) v.play().catch(() => {}); };
   function hydrate() {
     $$('#main [data-cast]').forEach(mount);
+    styleBands();
     // a video's own Pause button says what a click does; it starts by itself, as a plugin's recording does
     $$('#main video[id]').forEach((v) => {
       const b = $(`[data-vid="${v.id}"][data-act="toggle"]`), set = () => { if (b) b.textContent = v.paused ? 'Play' : 'Pause'; };
@@ -89,20 +90,26 @@
       const d = $(`[data-dur="${v.id}"]`), dur = () => { if (d && v.duration) d.textContent = Math.round(v.duration) + ' s'; };
       v.addEventListener('loadedmetadata', dur); dur();
       v.addEventListener('play', set); v.addEventListener('pause', set);
-      v.removeAttribute('controls');
-      // the logo placeholder covers a recording that stands at its start or cannot be loaded
+      // the script has taken over: with the attribute left on, a new file for another theme would start a recording the visitor paused
+      v.removeAttribute('controls'); v.removeAttribute('autoplay');
+      // the logo placeholder covers a recording that stands at its start or cannot be loaded; the element itself says which
       const box = v.closest('.hp-recbox'), note = box && box.querySelector('.noshot small');
       // each time it appears its bands shift another way: a plugin's placeholder differs by the plugin's name, this one by chance
       const shake = () => { const G = R.GLITCH, r = Math.floor(Math.random() * G.length), s = Math.random() < 0.5 ? 1 : -1; box.querySelectorAll('.gl i').forEach((i, k) => { i.style.transform = `translateX(${G[(k + r) % G.length] * s}%)`; }); };
-      const cover = (c, t) => { if (!box) return; box.classList.remove('idle', 'gone'); if (c) { shake(); box.classList.add(c); note.textContent = t; } };
-      v.addEventListener('playing', () => cover());
-      v.addEventListener('pause', () => { if (!v.currentTime) cover('idle', 'paused'); });
-      v.addEventListener('error', () => cover('gone', 'recording unavailable'));
-      if (v.paused) cover('idle', 'paused');
+      const cover = () => {
+        if (!box || !note) return;
+        const c = v.error ? 'gone' : v.paused && !v.currentTime ? 'idle' : '';
+        if (c && box.classList.contains(c)) return;
+        box.classList.remove('idle', 'gone');
+        if (!c) return;
+        const t = c === 'gone' ? 'recording unavailable' : 'paused';
+        shake(); box.classList.add(c); note.textContent = t; note.parentElement.setAttribute('aria-label', `nerd: ${t}`);
+      };
+      ['playing', 'pause', 'error', 'emptied', 'seeked'].forEach((e) => v.addEventListener(e, cover));
+      cover();
       v.play().catch(() => {});
       set();
     });
-    styleBands();
     $$(SNAP.split(', ').map((x) => '#main ' + x).join(', ')).forEach((e) => snapRO.observe(e));
   }
   function renderResults() {
