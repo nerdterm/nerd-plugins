@@ -1,5 +1,5 @@
 // The browser's part of nerdterm.dev: every page is complete as served; this adds the theme switch, the search, the
-// recordings, the plans' hover and click, and draws again only what the query string changes (the list's filters, a
+// recordings, and draws again only what the query string changes (the list's filters, a
 // review tab's release). Loads nothing but this site's own files and keeps two things in the browser: the theme and
 // the plugins you opened last.
 (() => {
@@ -60,6 +60,7 @@
   function applyTheme(pref) {
     root.dataset.pref = pref;
     root.dataset.theme = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    $$('#main video[data-dark]').forEach((v) => vidTheme(v));
   }
 
   // ---------- what the page needs after it is drawn
@@ -77,10 +78,20 @@
   const SNAP = '.h-logo, .still-box, .snap4';
   const snap = (t) => { t.style.height = ''; const h = t.getBoundingClientRect().height, s = Math.ceil(h / 4 - 1e-3) * 4; if (s - h > 0.01) t.style.height = s + 'px'; const c = t.firstElementChild; if (c && !c.dataset.snapped) { c.dataset.snapped = 1; snapRO.observe(c); } };
   const snapRO = new ResizeObserver((es) => es.forEach(({ target: t }) => snap(t.matches(SNAP) ? t : t.parentElement)));
+  // a recording made in each of nerd's themes follows the site's theme; a paused one stays paused
+  const vidTheme = (v) => { const u = v.dataset[root.dataset.theme]; if (!u || v.getAttribute('src') === u) return; const p = v.paused && v.currentTime > 0; v.src = u; if (p) v.pause(); };
   function hydrate() {
     $$('#main [data-cast]').forEach(mount);
-    // a plan (the home page's, the catalog's) comes alive by its id: home.js and catalog-front.js register the hand
-    for (const [id, f] of Object.entries(window.NERD_HYDRATE || {})) { const el = document.getElementById(id); if (el) f(el, R); }
+    // a video's own Pause button says what a click does; nothing moves for a visitor who asked for less motion
+    $$('#main video[id]').forEach((v) => {
+      const b = $(`[data-vid="${v.id}"][data-act="toggle"]`), set = () => { if (b) b.textContent = v.paused ? 'Play' : 'Pause'; };
+      vidTheme(v);
+      const d = $(`[data-dur="${v.id}"]`), dur = () => { if (d && v.duration) d.textContent = Math.round(v.duration) + ' s'; };
+      v.addEventListener('loadedmetadata', dur); dur();
+      v.addEventListener('play', set); v.addEventListener('pause', set);
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) v.pause();
+      set();
+    });
     styleBands();
     $$(SNAP.split(', ').map((x) => '#main ' + x).join(', ')).forEach((e) => snapRO.observe(e));
   }
@@ -141,20 +152,22 @@
     const q = $('#tqIn').value, groups = palBuild(q);
     if (!q) { const r = recentList(); if (r.length) groups.unshift(['recently viewed', r.map((n) => [n, pluginHref(byName(n)), byName(n).summary])]); }
     tqItems = []; let h = '';
-    for (const [name, items] of groups) { h += `<div class="gh">${esc(name)}</div>`; for (const it of items) { h += `<a class="it${tqItems.length === tqIdx ? ' on' : ''}" href="${esc(it[1])}" data-tq="${tqItems.length}" role="option"><span class="l">${esc(it[0])}</span><span class="s">${esc(it[2])}</span></a>`; tqItems.push(it); } }
-    $('#tqList').innerHTML = h || '<div class="gh">Nothing matches.</div>';
+    for (const [name, items] of groups) { h += `<div class="gh" role="presentation">${esc(name)}</div>`; for (const it of items) { h += `<a class="it${tqItems.length === tqIdx ? ' on' : ''}" href="${esc(it[1])}" data-tq="${tqItems.length}" id="tq-${tqItems.length}" role="option" aria-selected="${tqItems.length === tqIdx}"><span class="l">${esc(it[0])}</span><span class="s">${esc(it[2])}</span></a>`; tqItems.push(it); } }
+    $('#tqList').innerHTML = h || '<div class="gh" role="presentation">Nothing matches.</div>';
+    // a screen reader follows the chosen row while the focus stays in the field
+    if (tqItems[tqIdx]) $('#tqIn').setAttribute('aria-activedescendant', `tq-${tqIdx}`); else $('#tqIn').removeAttribute('aria-activedescendant');
   }
   function tqOpen() {
     if (document.body.classList.contains('drawer')) closeDrawer();
     const tq = $('#tq'); if (tq.classList.contains('on')) return;
     tq.classList.add('on'); document.body.classList.add('tq-on'); tqIdx = 0; tqRender();
-    const l = $('#tqList'); l.hidden = false;
+    const l = $('#tqList'); l.hidden = false; $('#tqIn').setAttribute('aria-expanded', 'true');
     // on a phone the list is fixed to the field's own edges, so the page under it does not scroll or jump
     const fr = $('.tqf').getBoundingClientRect();
     if (innerWidth <= 860) Object.assign(l.style, { top: Math.round(fr.bottom + 4) + 'px', left: Math.round(fr.left) + 'px', width: Math.round(fr.width) + 'px', right: 'auto' });
     else Object.assign(l.style, { top: '', left: '', width: '', right: '' });
   }
-  function tqClose() { const tq = $('#tq'); tq.classList.remove('on'); document.body.classList.remove('tq-on'); $('#tqList').hidden = true; $('#tqIn').value = ''; $('#tqIn').blur(); }
+  function tqClose() { const tq = $('#tq'); tq.classList.remove('on'); document.body.classList.remove('tq-on'); $('#tqList').hidden = true; $('#tqIn').setAttribute('aria-expanded', 'false'); $('#tqIn').removeAttribute('aria-activedescendant'); $('#tqIn').value = ''; $('#tqIn').blur(); }
   document.addEventListener('focusin', (e) => { if (e.target.id === 'tqIn') tqOpen(); });
   document.addEventListener('input', (e) => { if (e.target.id === 'tqIn') { tqIdx = 0; tqRender(); } });
   document.addEventListener('keydown', (e) => {
@@ -211,6 +224,12 @@
       const done = () => { t.textContent = 'Copied'; setTimeout(() => (t.textContent = 'Copy'), 1500); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.dataset.copy).then(done, () => fallbackCopy(t.dataset.copy, done));
       else fallbackCopy(t.dataset.copy, done);
+      return;
+    }
+    if (t.dataset.vid) {
+      const v = document.getElementById(t.dataset.vid); if (!v) return;
+      if (t.dataset.act === 'toggle') { if (v.paused) v.play(); else v.pause(); }
+      else { v.currentTime = 0; v.play(); }
       return;
     }
     if (t.dataset.pl) {

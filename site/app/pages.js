@@ -2,7 +2,7 @@
 (() => {
   const V = (globalThis.NERD_VIEWS ||= {});
   const REPO = 'https://github.com/nerdterm/nerd';
-  const SCRIPT = `${REPO}/blob/master/install.sh`;
+  const SCRIPT = (v) => `${REPO}/blob/v${v}/install.sh`;
 
   const doc = (html) => `<div class="pg-doc">${html.replace(/<pre><code>([\s\S]*?)<\/code><\/pre>/g, (m, c) =>
     `<div class="pg-code">${m}<button class="btn" data-copy="${c.replace(/<[^>]+>/g, '').replace(/"/g, '&quot;')}">Copy</button></div>`)}</div>`;
@@ -16,11 +16,12 @@
 
   const install = (rt, api) => {
     const D = api.DOCS, sec = (s) => D.docs.find((d) => d.slug === s).html, fr = api.frame;
-    const inst = sec('installation'), cut = inst.indexOf('<pre>', inst.indexOf('</pre>'));
+    // "build from source" starts at the git clone block; the install command and Homebrew stay above it
+    const inst = sec('installation'), clone = inst.indexOf('<pre><code>git clone'), cut = clone < 0 ? inst.length : clone;
     const items = [['/install/', 'Install'], ['/install/#requirements', 'Requirements'], ['/install/#limitations', 'Limitations'], ['/install/#build-from-source', 'Build from source'], ['/install/#updating', 'Updating'], ['/install/#uninstall', 'Uninstall']];
     const frames =
       fr('install', `${api.cmdBox(api.INSTALL)}
-        <p class="pg-line">${link(SCRIPT, 'Read the script first', 1)}. Current version: <b>${api.esc(D.version)}</b>, released ${api.esc(D.released)}; ${link('/changelog/', 'what changed')}.</p>
+        <p class="pg-line">${link(SCRIPT(D.version), 'Read the script first', 1)}. Current version: <b>${api.esc(D.version)}</b>, released ${api.esc(D.released)}; ${link('/changelog/', 'what changed')}.</p>
         ${doc(inst.slice(inst.indexOf('</pre>') + 6, cut))}`, { cls: 'primary', id: 'install', r: `nerd ${api.esc(D.version)}` }) +
       fr('requirements', doc(sec('requirements')), { id: 'requirements' }) +
       fr('limitations', doc(sec('limitations')), { id: 'limitations' }) +
@@ -60,8 +61,9 @@
 
   const changelog = (rt, api) => {
     const D = api.DOCS;
+    // the oldest release compares with a tag from before the repository's public history, which GitHub does not have
     return { html: `<div class="page p-one"><div class="col pg-main pg-log"><p class="pg-line">Newest first. The same list is ${link(`${REPO}/blob/master/CHANGELOG.md`, 'CHANGELOG.md', 1)} in the repository.</p>${D.changelog.map((c, n) =>
-      api.frame(api.esc(c.version), doc(c.html.replace(/ id="[^"]*"/g, '')), { cls: n ? '' : 'primary', r: `${api.esc(c.date)}${/^https:\/\//.test(c.compare) ? ' ' + link(api.esc(c.compare), 'compare', 1) : ''}` })).join('')}</div></div>` };
+      api.frame(api.esc(c.version), doc(c.html.replace(/ id="[^"]*"/g, '')), { cls: n ? '' : 'primary', r: `${api.esc(c.date)}${/^https:\/\//.test(c.compare) && n < D.changelog.length - 1 ? ' ' + link(api.esc(c.compare), 'compare', 1) : ''}` })).join('')}</div></div>` };
   };
 
   Object.assign(V, { install, docs, security, changelog });

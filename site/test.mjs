@@ -625,32 +625,31 @@ test('the panel is the whole site map, the same on every page; only the highligh
   assert.ok(tree(home).includes('href="/plugins/all/?adds=previews"'), 'a kind of plugin is the list filtered by it');
 });
 
-test('the home page is nerd drawn as a plan, then its README, and the status line keeps only what it needs', () => {
+test('the home page is a nerd window of panes: install, the ways out in the log pane, and the status line keeps only what it needs', () => {
   const { out } = sites();
   const h = page(out, '/'), m = main(h);
   assert.equal(text(m.match(/<h1>(.*?)<\/h1>/)[1]), 'Shells. Agents. You decide.');
-  assert.deepEqual([...m.matchAll(/<div class="h7d"[^>]*><b>(.*?)<\/b>/g)].map((x) => text(x[1])), ['git', 'curl to GitHub', 'ssh', 'a plugin with network', 'pane proxy', 'a link or a file', 'the clipboard', 'Claude Code’s inbox']);
-  assert.deepEqual([...m.matchAll(/<div class="h7d"[^>]*><b>.*?<\/b><code>(.*?)<\/code>/g)].map((x) => text(x[1].replace('<br>', ''))), ['git clone …', 'release check: …', 'remote: ssh …', 'plugin … started: network …plugin … proxy: …', 'pane N proxy: …', 'link opened …', 'copied N characters', 'message … via inbox: delivered']);
+  assert.deepEqual([...m.matchAll(/<section class="hp [^"]*"[^>]*><span class="pt">(.*?)<\/span>/g)].map((x) => text(x[1])), ['logo', 'install', 'recording', 'agents', 'isolation', 'daemon.log', 'plugins', 'messages', 'sessions', 'menu', 'search', 'limits', 'start']);
+  for (const k of ['dark', 'light']) assert.ok(fs.existsSync(path.join(out, m.match(new RegExp(`<video id="demo"[^>]* data-${k}="/([^"]+)"`))[1])), `the ${k} theme has its own recording`);
+  assert.deepEqual([...m.matchAll(/<button class="btn sm" data-vid="demo" data-act="(\w+)">(.*?)<\/button>/g)].map((x) => `${x[1]} ${x[2]}`), ['toggle Pause', 'restart Restart'], 'the recording can be paused and restarted');
+  assert.deepEqual([...m.matchAll(/<div data-egress="[^"]*"><span class="f">(.*?)<\/span>/g)].map((x) => text(x[1])), ['git clone', 'release check:', 'remote: ssh', 'plugin … proxy:', 'pane N proxy:', 'link opened', 'copied', 'message … via inbox:']);
   const markers = nerdDocs(nerdRepo).egress.sort();
   assert.equal(markers.length, 10, 'the fixture README marks every way out nerd has');
-  assert.deepEqual([...m.matchAll(/data-egress="([^"]+)"/g)].map((x) => x[1]).sort(), markers, 'every way out README marks has its room, door or line on the plan');
-  assert.deepEqual([...m.matchAll(/<h2 id="[^"]*" class="h7h">(.*?)<\/h2>/g)].map((x) => text(x[1])), ['Start in a minute', 'What nerd knows about your agents', 'What else is in it', 'Plugins', 'Limits, said plainly']);
-  assert.deepEqual([...m.matchAll(/<tbody><tr><td>(.*?)<\/td>/g)].map((x) => text(x[1])), ['Claude Code'], 'the agents table is the README\'s');
-  assert.ok(m.includes('<ul><li>') && m.includes('<ul class="h7feats"><li>'), 'the README\'s lists are on the page as they are');
+  assert.deepEqual([...m.matchAll(/data-egress="([^"]+)"/g)].map((x) => x[1]).sort(), markers, 'every way out README marks has its line or pane on the page');
+  assert.equal((m.match(/class="hp [^"]*\bdef\b/g) || []).length, 1, 'one pane is the active one at rest: install');
   assert.deepEqual([...h.matchAll(/<footer id="status">(.*?)<\/footer>/gs)].map((x) => text(x[1])), ['nerd 0.10.0GitHubSystemLightDark'], 'the theme switch is in the page, lit by theme.js before the first paint');
   // no block asking for money; the README's "mouse support" is a requirement, not a plea
   assert.ok(!/support (nerd|us|the project)|donat|sponsor/i.test(text(h)));
 });
 
-test('the catalog front: what plugins are, one plugin\'s sandbox and its doors, then the catalog', () => {
+test('the catalog front: what plugins are, what any plugin may do, then the catalog', () => {
   const { out } = sites();
   const m = main(page(out, '/plugins/'));
   assert.equal(text(m.match(/<h1>(.*?)<\/h1>/)[1]), 'Plugins that show what they may do.');
   assert.match([...m.matchAll(/<p class="h7fine">(.*?)<\/p>/g)].map((x) => text(x[1])).at(-1), /^3 plugins · 3 authors · \+22 stars this week · open source only$/);
-  assert.deepEqual([...m.matchAll(/<button class="btn" data-pi="\d+"[^>]*>(.*?)<\/button>/g)].map((x) => text(x[1])), ['alpha', 'beta', 'gamma', 'an example with network']);
-  assert.deepEqual([...m.matchAll(/<div class="h7d cf-d( shut)?"[^>]*><b>(.*?)<\/b>/g)].map((x) => `${text(x[2])} ${x[1] ? 'shut' : 'open'}`), ['nerd open', 'your files shut', 'the network open', 'coding agents shut']);
+  assert.deepEqual([...m.matchAll(/<section class="hp w2"><span class="pt">(.*?)<\/span>/g)].map((x) => text(x[1])), ['its sandbox', 'nerd', 'reads', 'writes', 'the network', 'coding agents']);
   assert.deepEqual([...m.matchAll(/<a class="h7row"[^>]*><b>(.*?)<\/b>/g)].map((x) => text(x[1])), ['alpha', 'beta', 'gamma']);
-  assert.equal(text(m.match(/data-k="reads"[^>]*>.*?<div class="h7b">(.*?)<\/div>/s)[1]), "your files, except ~/.ssh, ~/.aws, the shell histories, the whole of ~/Library (keychains, cookies) and nerd's state root (sessions, logs). Any other file in your home folder is readable, token files such as ~/.codex/auth.json and ~/.git-credentials included. Other programs’ command lines and environments are readable too.", 'the reads cell is the fixture guide\'s list');
+  assert.match(text(m.match(/<span class="pt">reads<\/span><p>(.*?)<\/p>/s)[1]), /^Most of your files.*a fixed list of \d+ paths and its own state root: ~\/\.ssh, ~\/\.aws and the rest are in the plugin guide\..*~\/\.codex\/auth\.json and ~\/\.git-credentials included/, 'the reads row counts what is denied, links the guide\'s list and says what stays readable');
   assert.ok(!/support|donat|sponsor/i.test(text(m)));
 });
 
@@ -667,14 +666,14 @@ test('with nerd\'s docs split into docs/ pages, the panel lists them and the pag
 test('a docs page is nerd\'s README section', () => {
   const { out } = sites();
   const m = main(page(out, '/docs/quick-start/'));
-  assert.equal(text(m.match(/<section class="frame primary"><h2 class="t">(.*?)<\/h2>/)[1]), 'Quick start');
+  assert.equal(text(m.match(/<section class="frame primary"><h1 class="t">(.*?)<\/h1>/)[1]), 'Quick start');
   assert.match(text(m), /nerd --resume/);
 });
 
 test('a plugin page shows the recording, the four rooms, the README and the Related tab with its count', () => {
   const { out } = sites();
   const m = main(page(out, '/plugins/alpha/'));
-  assert.match(m, /<section class="frame rec primary"><h2 class="t">alpha running in nerd<\/h2>/);
+  assert.match(m, /<section class="frame rec primary"><h1 class="t">alpha running in nerd<\/h1>/);
   assert.match(m, /<div id="pl1" data-cast="alpha" data-fp="[0-9a-f]{10}" data-cols="80" data-rows="24"><\/div><div class="ctl">/, 'the player\'s box carries the recording\'s name, size and fingerprint for the browser');
   assert.match(text(m.match(/<div class="ctl">(.*?)<\/div>/)[1]), /^PauseRestart\d+ s, 80 by 24 cells$/);
   const rooms = [...m.matchAll(/<div class="rcell ([^"]*)">(.*?)<\/div>/g)].map((x) => [x[1], text(x[2])]);
@@ -706,7 +705,7 @@ test('the Review tab shows each release as the catalog has it and invents no che
   assert.ok(links.includes('https://github.com/nerdterm/alpha/commit/' + B));
   assert.ok(links.includes('https://github.com/nerdterm/nerd-plugins/pull/7'), 'the catalog pull request, when the history names one');
   assert.ok(links.includes('/plugins/alpha/review/?r=v1.0.0'), 'another release is the same page with its tag in the query');
-  assert.match(t, /The full receipt of each check will appear here once the review publishes it\./);
+  assert.match(t, /The checks’ full output is in the catalog repository’s Actions, in the run that listed the release\./);
   assert.ok(!/example|OSV|GuardDog|YARA|Gitleaks|lockfile|sandbox trial|sample/i.test(t) && !/class="(rcpt|rc)"/.test(info), t);
   assert.match(info, /<a class="btn" href="\/plugins\/alpha\/review\/\?r=v1\.1\.0" aria-pressed="true">/);
   assert.match(text(main(page(out, '/plugins/alpha/releases/'))), /What each release may do, version by version/);
@@ -715,9 +714,9 @@ test('the Review tab shows each release as the catalog has it and invents no che
 test('revoked and unavailable plugins say so, and an author’s markup stays text', () => {
   const { out } = sites();
   const notices = (p) => [...main(page(out, p)).matchAll(/<p class="notice [^"]*">(.*?)<\/p>/g)].map((x) => x[1]);
-  assert.ok(notices('/plugins/gamma/').some((n) => /Revoked\.<\/b> The catalog revoked v1\.0\.0 on 3 October: it read files outside the tree\. nerd will not run it\. Do not install it\./.test(n)), notices('/plugins/gamma/').join('|'));
+  assert.ok(notices('/plugins/gamma/').some((n) => /Revoked\.<\/b> The catalog revoked v1\.0\.0 on 3 October: it read files outside the tree\. nerd turns it off at the next Refresh catalog\. Do not install it\./.test(n)), notices('/plugins/gamma/').join('|'));
   const beta = notices('/plugins/beta/');
-  assert.ok(beta.some((n) => /^<b>Revoked\.<\/b> The catalog warns about &lt;b&gt;v9&lt;\/b&gt; on 3 October: it logs a token\. nerd warns whoever has it\.$/.test(n)), beta.join('|'));
+  assert.ok(beta.some((n) => /^<b>Revoked\.<\/b> The catalog warns about &lt;b&gt;v9&lt;\/b&gt; on 3 October: it logs a token\. nerd warns whoever has it at the next Refresh catalog\.$/.test(n)), beta.join('|'));
   assert.ok(beta.some((n) => /^<b>Source unavailable at build time\.<\/b>/.test(n)));
   const b = main(page(out, '/plugins/beta/'));
   assert.ok(b.includes('&lt;b&gt;v9&lt;/b&gt;') && !b.includes('<b>v9</b>'), 'a tag is escaped');
@@ -730,7 +729,7 @@ test('each site page holds its text and no placeholder', () => {
   const pages = {};
   for (const [k, p] of [['why', '/plugins/why/'], ['about', '/about/'], ['contact', '/contact/'], ['privacy', '/privacy/'], ['legal', '/legal/']]) {
     const m = main(page(out, p));
-    pages[k] = { title: text(m.match(/<h2 class="t">(.*?)<\/h2>/)[1]), text: text(m.match(/<div class="prose">(.*?)<\/div><\/section>/s)[1]), hrefs: hrefs(page(out, p)), cells: (m.match(/<div class="cell">/g) || []).length };
+    pages[k] = { title: text(m.match(/<h([12]) class="t">(.*?)<\/h\1>/)[2]), text: text(m.match(/<div class="prose">(.*?)<\/div><\/section>/s)[1]), hrefs: hrefs(page(out, p)), cells: (m.match(/<div class="cell">/g) || []).length };
     assert.ok(pages[k].text.length > 200, `${k} has text`);
     assert.ok(!pages[k].text.includes('[owner:') && !m.includes('class="ph"'), k);
     assert.ok(!/support nerd|donat/i.test(pages[k].text), k);
@@ -740,7 +739,7 @@ test('each site page holds its text and no placeholder', () => {
   assert.equal(pages.why.cells, 4, 'four blocks');
   assert.match(pages.why.text, /your files except those the plugin guide names: ~\/\.ssh, ~\/\.aws, the shell histories, the whole of ~\/Library \(keychains, cookies\) and nerd's state root \(sessions, logs\)\. Any other file in your home folder is readable, token files such as ~\/\.codex\/auth\.json and ~\/\.git-credentials included\./);
   assert.match(pages.about.text, /terminal multiplexer for AI agents on macOS/);
-  assert.match(pages.about.text, /No accounts\. No cookies\. No analytics and no download counts\. nerd reads the catalog only when you choose Refresh catalog\./);
+  assert.match(pages.about.text, /No accounts\. No cookies\. No analytics\. This site counts no downloads\. nerd fetches the catalog only when you choose Refresh catalog or run nerd --plugin-catalog\./);
   assert.ok(pages.about.hrefs.includes('https://github.com/nerdterm/nerd') && pages.about.hrefs.includes('https://github.com/nerdterm/nerd-plugins') && pages.about.hrefs.includes('/catalog.json'));
   assert.ok(pages.contact.hrefs.includes('https://github.com/nerdterm/nerd/blob/master/SECURITY.md'));
   assert.ok(pages.contact.hrefs.some((h) => h.startsWith('https://github.com/nerdterm/nerd-plugins/issues')));
@@ -786,22 +785,6 @@ const at = (W) => { const q = new URLSearchParams(W.location.search); q.delete('
   try {
     let { W, D } = await open('/');
     R.home = { theme: all(D, '#status .theme button').map(txt), errors: [] };
-    all(D, '.h7d')[0].click(); await sleep(100);
-    R.home.flow = { lit: all(D, '.h7flow path.h7on').map((p) => p.dataset.f), cap: txt(D.getElementById('h7cap')) };
-    // a path starts on its room's edge, so any point of it inside a room means it runs through that room
-    const m = D.querySelector('.h7map').getBoundingClientRect(), rooms = all(D, '.h7r').map((x) => [x.dataset.k, x.getBoundingClientRect()]);
-    R.home.flow.through = [...new Set(all(D, '.h7flow path').flatMap((p) => {
-      const out = [];
-      for (let i = 2; i < p.getTotalLength() - 2; i += 2) {
-        const q = p.getPointAtLength(i), x = q.x + m.left, y = q.y + m.top;
-        for (const [k, b] of rooms) if (x > b.left + 1 && x < b.right - 1 && y > b.top + 1 && y < b.bottom - 1) out.push(p.dataset.f + ' through ' + k);
-      }
-      return out;
-    }))];
-    ({ W, D } = await open('/plugins/'));
-    R.front = { doors: all(D, '.cf-d').map((d) => txt(d.querySelector('b')) + (d.classList.contains('shut') ? ' shut' : ' open')) };
-    all(D, '.cf-pick .btn')[1].click(); await sleep(100);
-    R.front.second = all(D, '.cf-d').map((d) => txt(d.querySelector('b')) + (d.classList.contains('shut') ? ' shut' : ' open'));
     // scrolled panes: nothing of what scrolls may show in the band under a frame's top border, where its title sits
     ({ W, D } = await open('/plugins/', 1440, 420));
     R.bleed = all(D, '.frame > .body, .home-pane > .home').filter((s) => !s.parentElement.parentElement.closest('.frame') && W.getComputedStyle(s).overflowY !== 'visible' && s.scrollHeight > s.clientHeight + 40).map((s) => {
@@ -964,13 +947,8 @@ const ui = (name, fn) => test(name, { skip: !CHROME && 'no Chrome found (set CHR
   fn(r);
 });
 
-ui('the plans come alive: a door shows its path, another plugin redraws its sandbox', (r) => {
+ui('the theme switch sits in the status line and nothing scrolls over a frame\'s title', (r) => {
   assert.deepEqual(r.home.theme, ['System', 'Light', 'Dark'], 'the theme switch sits in the status line');
-  assert.deepEqual(r.home.flow.lit, ['git'], 'a door shows its own path');
-  assert.deepEqual(r.home.flow.through, [], 'every path goes around the rooms, none through one');
-  assert.match(r.home.flow.cap, /your own process, outside the server’s sandbox/);
-  assert.deepEqual(r.front.doors, ['nerd open', 'your files shut', 'the network open', 'coding agents shut']);
-  assert.ok(r.front.second.length === 4 && r.front.second[0] === 'nerd open', 'another plugin redraws the plan');
   assert.deepEqual(r.bleed, ['nav: clean', 'plugins: clean'], 'nothing scrolls over a frame\'s top border');
   assert.ok(r.focusTop.every((t) => t >= 15), `a focused row or button lands clear of the clipped band: ${r.focusTop} px below the pane's top`);
 });

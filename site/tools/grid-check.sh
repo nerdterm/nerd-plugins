@@ -9,8 +9,8 @@ ROUTES=${*:-"/ plugins/ plugins/all/ plugins/peek/ plugins/sessions/ plugins/big
 WIDTHS="320 360 390 600 860 1440 1920"
 E='const frac=(v)=>Math.abs(v-Math.round(v))>0.02; const off4=(v)=>Math.abs(v/4-Math.round(v/4))>0.01;
 const vis=(s)=>[...document.querySelectorAll(s)].filter(e=>e.offsetParent);
-const tops=vis(".frame, .tqf, .qin, .btn, .cmd, .h7mac, .h7r, .h7d, .h7s, .grp, .card, .lr, .tile, .wr, .rband").filter(e=>frac(e.getBoundingClientRect().top)).map(e=>e.className.toString().split(" ")[0]);
-const lefts=vis(".frame, .tqf, .qin, .cmd, .h7mac, .h7r, .h7exits").filter(e=>frac(e.getBoundingClientRect().left)).map(e=>"left:"+e.className.toString().split(" ")[0]);
+const tops=vis(".frame, .tqf, .qin, .btn, .cmd, .h7s, .grp, .card, .lr, .tile, .wr, .rband").filter(e=>frac(e.getBoundingClientRect().top)).map(e=>e.className.toString().split(" ")[0]);
+const lefts=vis(".frame, .tqf, .qin, .cmd, .h7do").filter(e=>frac(e.getBoundingClientRect().left)).map(e=>"left:"+e.className.toString().split(" ")[0]);
 tops.push(...lefts);
 const rows=vis(".lr").filter(e=>off4(e.getBoundingClientRect().height)).map(e=>Math.round(e.getBoundingClientRect().height*100)/100);
 return {over:document.documentElement.scrollWidth-innerWidth, tops:[...new Set(tops)], rows}'

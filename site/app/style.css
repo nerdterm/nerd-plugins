@@ -23,7 +23,7 @@
 }
 :root[data-theme="dark"] {
   --ground: #131417; --surface: #1b1d21; --border: #2f3238; --slab: #606266;
-  --text: #dde0e5; --muted: #9ba0a8; --faint: #74797f;
+  --text: #dde0e5; --muted: #9ba0a8; --faint: #82878e;
   --accent: #9fd08a; --ok: #6ed69b; --warn: #e6c178; --bad: #ef8288; --wait: #8ab4f0; --teal: #6fc9d4;
   --focus: var(--accent); --fill: var(--accent); --on-fill: var(--ground);
   --flow: #cab0fb;
@@ -55,7 +55,7 @@ code, pre { font: inherit; }
 .faint { color: var(--faint); }
 /* the Official chip: nerd on the accent, then the word; the words are its fallback and its title the full text */
 .off { display: inline-flex; align-items: stretch; gap: var(--s1); padding-right: var(--s1); border: 1px solid var(--accent); color: var(--accent); font: 600 11px/14px var(--mono); vertical-align: middle; cursor: help; white-space: nowrap; }
-.off b { background: var(--accent); color: var(--on-fill); padding: 0 var(--s1); font-weight: 600; }
+.off b { background: var(--accent); color: var(--ground); padding: 0 var(--s1); font-weight: 600; }
 .muted { color: var(--muted); }
 .teal { color: var(--teal); }
 
@@ -168,13 +168,20 @@ dl.facts.narrow { grid-template-columns: 12ch minmax(0, 1fr); }
 .facts .types summary::-webkit-details-marker { display: none; }
 .facts .types .more { color: var(--accent); word-spacing: 0; margin-left: var(--s1); }
 .facts .types details[open] .more { display: none; }
-.spark { letter-spacing: .05em; color: var(--flow); white-space: pre; }
+/* Narrower than its 30 days, it drops the oldest days, on the left. */
+.spark { letter-spacing: .05em; color: var(--flow); white-space: pre; display: inline-flex; justify-content: flex-end; max-width: 100%; overflow: hidden; }
 .cmd { display: flex; align-items: stretch; border: 1px solid var(--border); margin: var(--s1) 0 var(--s2); }
 .cmd code { flex: 1; min-width: 0; padding: 3px var(--s3); white-space: pre-wrap; overflow-wrap: anywhere; }
 .cmd code.pre { white-space: pre; display: block; overflow: auto; }
 .cmd code::before { content: "$ "; color: var(--faint); }
 .cmd code.pre::before { content: none; }
 .cmd .btn { border-left: 1px solid var(--border); min-height: 0; }
+.cmd .nw { white-space: nowrap; }
+@media (max-width: 420px) {
+  .cmd { flex-wrap: wrap; }
+  .cmd code { flex: 1 0 100%; }
+  .cmd .btn { flex: 1 0 100%; height: var(--ctl); border-left: 0; border-top: 1px solid var(--border); }
+}
 .note { color: var(--muted); max-width: 72ch; }
 .note.flat { margin: 0; }
 .note.lead5 { margin: 0 0 var(--s2); }
@@ -356,7 +363,7 @@ a.wr:hover .nm { color: var(--accent); }
 .rtab td { padding: var(--s1) var(--s3) var(--s1) 0; vertical-align: top; border-bottom: 1px solid var(--border); }
 .rtab tr:last-child td { border-bottom: 0; }
 .cells { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: var(--s4) 0; }
-.cell { background: var(--surface); padding: var(--s3) var(--s3) var(--s3); }
+.cell { background: var(--surface); padding: var(--s3) var(--s3) var(--s3); align-self: start; }
 .cell b { display: block; color: var(--accent); margin-bottom: var(--s1); }
 .cell p { margin: 0; max-width: none; }
 
@@ -510,6 +517,11 @@ body.tq-on #main, body.tq-on #tree { opacity: .35; }
   #tree .tr:hover, #tree .tr.on, #tree .tr.on:hover { background: var(--hov); color: var(--accent); }
   .page { display: block; }
   .col { overflow: visible; }
+  /* a plugin's name, install command and tabs come right after its recording and rooms, before its README */
+  .p-split { display: flex; flex-direction: column; }
+  .p-split > .col:first-child { display: contents; }
+  .p-split > .col:last-child { order: 1; }
+  .p-split .readme-f { order: 2; }
   .frame > .body { overflow: visible; }
   .home { overflow: visible; }
   .lr { grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s3); padding: var(--s2) 0 7px; }
@@ -528,3 +540,7 @@ body.tq-on #main, body.tq-on #tree { opacity: .35; }
 }
 @media (max-width: 340px) { #bar { column-gap: 6px; } }
 .relsel.one { display: none; }
+
+/* a box that scrolls sideways shows a shadow on the side with more, as a phone shows no scroll bar; last, so it wins over each box's own background */
+.table, .pg-code pre, .readme pre { --bgc: var(--ground); --sh: color-mix(in srgb, var(--text) 22%, transparent); background: linear-gradient(to right, var(--bgc) 40%, transparent) left / 32px 100% no-repeat local, linear-gradient(to left, var(--bgc) 40%, transparent) right / 32px 100% no-repeat local, radial-gradient(farthest-side at 0 50%, var(--sh), transparent) left / 12px 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, var(--sh), transparent) right / 12px 100% no-repeat scroll, var(--bgc); }
+.readme pre { --bgc: var(--surface); }

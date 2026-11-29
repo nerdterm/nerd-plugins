@@ -12,19 +12,17 @@ how each part is built, and the checks a change passes before anyone is shown it
   system fonts only. Nothing is layered, raised, rounded or shadowed.
 - **Everything aligns to the left edge.** Nothing is centred: not a hero, not a heading, not a call to action. The
   style comes from the grid, the type and nerd's frames, never from symmetry.
-- **The home page** (`home.js`) is nerd drawn as a floor plan: "Shells. Agents. You decide." (the line on the logo) with one paragraph, the
-  install command with a filled Copy, Read the docs and Browse the catalog, the fine print, the logo on the right.
-  Under it, the plan: the Mac as one unbroken wall; inside it the client, the nerd server (a double wall: a
-  sandbox, network denied), the programs in panes (a single wall: run as you unless their isolation says otherwise) and the plugins (a
-  double wall each); links between rooms are lines with arrows and their label above; each door (git, ssh, a plugin
-  with network, a pane's proxy, a link or a file, the clipboard, Claude Code's inbox) is a line out through a gap in
-  the wall, to its name and the exact line it writes to daemon.log. Every way out nerd's README marks
-  `<!-- egress:… -->` has its room, door or line on the plan (`EGRESS` in `home.js`); the build stops otherwise. A click on a room or a door shows one line about it under the plan. Then what a plugin may do,
-  what nerd does for agents, and the install command again. It must never lead with an agent sidebar.
-- **The catalog's front** (`catalog-front.js`, `/plugins/`) is built from the home page's parts: the same hero, and a
-  plan of one plugin's sandbox (the program, what the profile lets it read and write, and its doors: nerd, your
-  files, the network, coding agents; open where its manifest names something, walled off where it names nothing),
-  with a picker of the catalog's plugins and the plugin guide's example with network, said as such.
+- **The home page** (`home.js`) is a nerd window: every ability is a pane (see Parts). The logo in its own pane, the
+  one thing on the site that is centred; beside it the install pane with "Shells. Agents. You decide." (the line on
+  the logo), one paragraph, the install command with a filled Copy and the fine print. Then nerd's own recording
+  (a video, `brand/nerd-demo.mp4` on the dark theme and `brand/nerd-demo-light.mp4`, nerd in its light theme, on the light one, with the same Pause and Restart a plugin's recording has), agents, isolation, the log with a line for every way out,
+  plugins from the catalog, messages, sessions, the menu, search, limits and the start. Every way out nerd's README
+  marks `<!-- egress:… -->` has its line or pane there (`EGRESS` in `home.js`); the build stops otherwise. What a
+  pane draws (a list of agents, a menu, a search) is an example in nerd's own formats; a claim is in its paragraph.
+  No diagram: a drawn plan of rooms and doors was tried and did not read.
+- **The catalog's front** (`catalog-front.js`, `/plugins/`): its own hero with the logo on the right, then the same
+  panes for what any plugin may do (its sandbox, nerd's socket, what it reads and writes, the network, coding
+  agents), in the plugin guide's words, then the catalog. What one plugin may do is on that plugin's page.
 - **Every element must tell the visitor something they cannot get elsewhere on the screen.** A label that repeats
   the frame title, a version shown twice, a hint for a key the field already shows: remove it. Ask "what does this
   say to a visitor?" before adding anything, including to the status line.
@@ -91,6 +89,12 @@ and the panel keeps its scroll. History (recently viewed plugins) lives in the s
 - **Command box:** one control high for one line (20px line, 3px above and below, 1px border). It hugs its command;
   on a narrow column the command breaks after slashes, `install.sh | sh` stays together, and Copy becomes a row
   under it below 420px.
+- **Pane** (`.hp`, the home page and the catalog's front): a frame inside the page's frame, drawn the same way: 1px
+  border, its name in the border at 16px from the corner in the frame title's colour, on the right a fact where
+  there is one (a count, never a repeat of the heading), body `16px` all round, heading in the section heading's
+  type. Panes sit on a six-column grid of whole pixels (spans of 2, 3 and 4), 16px apart and 24px between rows; one
+  column on a phone. The pane under the pointer takes the accent's border and title, as nerd's focused pane does;
+  at rest the install pane has them.
 - **Section:** a 1px rule, 24px, a heading row (heading left, its one link right on the same baseline), 12px, the
   body.
 - **List row:** one control high (28). Heads are 24.
@@ -112,9 +116,9 @@ and the panel keeps its scroll. History (recently viewed plugins) lives in the s
   its own fallback.
 - **The second colour, `--flow` (lavender), means movement, and nothing else:** data travelling, or a change over time. It is the accent's twin:
   the same OKLCH lightness and chroma, at hue 300 (dark `#CAB0FB`, 9.75:1 on the ground; light `#7850B1`, 5.62:1;
-  the accent is `#9FD08A` / `#2E7D1F` at hue 137). Use it only for movement: a path of data drawn
-  on the plan, a link between rooms while it carries, a log line while the data it records moves, a door's line out;
-  and a change over a period: stars gained this week (`+7 this week`, the catalog's stats) and the stars-by-day
+  the accent is `#9FD08A` / `#2E7D1F` at hue 137). Use it only for
+  data leaving nerd (the lines of the home page's log pane, the arrow of a message between agents) and
+  a change over a period: stars gained this week (`+7 this week`, the catalog's stats) and the stars-by-day
   sparkline. Never for a chosen item (the accent), a state (`--ok`, `--warn`, `--bad`, `--wait`; `--teal` is the
   reviewed mark), a link, a heading, a border at rest or decoration.
 - Status colours (`--ok`, `--warn`, `--bad`, `--wait`) only for their state: `--warn` (gold) is caution, as in an
@@ -153,7 +157,7 @@ and the panel keeps its scroll. History (recently viewed plugins) lives in the s
 
 Grey tonal layers, section bands and raised panels; a one-line hero of catalog facts in the status bar; a globe
 with plugin dots; carousels; a "Get nerd" button in the top bar; a search cell or page-context text in the status
-line; a menu that folds or shows sections only on some pages; a home page led by a drawn agent sidebar, numbered feature cards or counters.
+line; a menu that folds or shows sections only on some pages; a home page led by a drawn agent sidebar, numbered feature cards or counters; a floor plan of rooms and doors with paths that light up; plain rows of text in place of that plan.
 
 ## References
 

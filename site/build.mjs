@@ -58,7 +58,8 @@ export function markdown(src) {
   const flush = () => {
     if (para.length) out.push(`<p>${inline(para.join(' '))}</p>`);
     para = [];
-    if (list) out.push(`<${list.tag}>${list.items.map((i) => `<li>${inline(i)}</li>`).join('')}</${list.tag}>`);
+    const ls = (l) => `<${l.tag}>${l.items.map((i) => `<li>${inline(i.t)}${i.sub ? ls(i.sub) : ''}</li>`).join('')}</${l.tag}>`;
+    if (list) out.push(ls(list));
     list = null;
   };
   const isRow = (l) => /^\s*\|.*\|\s*$/.test(l);
@@ -72,8 +73,8 @@ export function markdown(src) {
       continue;
     }
     const h = l.match(/^(#{1,4})\s+(.*)$/);
-    const ul = l.match(/^\s*[-*]\s+(.*)$/);
-    const ol = l.match(/^\s*\d+[.)]\s+(.*)$/);
+    const ul = l.match(/^(\s*)[-*]\s+(.*)$/);
+    const ol = l.match(/^(\s*)\d+[.)]\s+(.*)$/);
     if (h) {
       flush();
       const level = Math.min(h[1].length + 1, 5);
@@ -89,14 +90,17 @@ export function markdown(src) {
       out.push(`<div class="table"><table><thead><tr>${head.map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
     } else if (ul || ol) {
       if (para.length) flush();
-      const tag = ul ? 'ul' : 'ol';
+      const tag = ul ? 'ul' : 'ol', [, indent, t] = ul || ol;
+      // an indented item belongs to the item above it: one level of nesting
+      if (list && indent.length >= 2) { const up = list.items.at(-1); (up.sub ||= { tag, items: [] }).items.push({ t }); continue; }
       if (list && list.tag !== tag) flush();
       list = list || { tag, items: [] };
-      list.items.push((ul || ol)[1]);
+      list.items.push({ t });
     } else if (!l.trim()) {
       flush();
     } else if (list) {
-      list.items[list.items.length - 1] += ' ' + l.trim();
+      const up = list.items.at(-1), last = up.sub ? up.sub.items.at(-1) : up;
+      last.t += ' ' + l.trim();
     } else {
       para.push(l.trim());
     }
@@ -777,17 +781,17 @@ export function build(out, dataDir, root = repo, opts = {}) {
     .replace('@@WORDMARK@@', () => mark('nerd-wordmark-dark.svg', 'dk') + mark('nerd-wordmark-light.svg', 'lt'));
   for (const f of ASSETS) tpl = tpl.replace(`"/${f}"`, `"/${f}?v=${fingerprint(fs.readFileSync(source(f)))}"`);
   tpl = tpl.replace('"/data.js"', `"/data.js?v=${fingerprint(dataJs)}"`);
-  const write = (file, pg, url) => {
+  const write = (file, pg, url, head = '') => {
     // the frame focused on load is marked in the file, so style.css draws it from the first paint
     const main = /class="[^"]*\bprimary\b/.test(pg.html) ? pg.html : pg.html.replace(/class="frame\b/, 'class="frame primary');
-    const html = tpl.replace(/@@TITLE@@/g, () => esc(pg.title)).replace(/@@DESC@@/g, () => esc(pg.desc)).replace(/@@URL@@/g, url).replace('@@TREE@@', () => pg.tree).replace('@@MAIN@@', () => main);
+    const html = tpl.replace(/@@TITLE@@/g, () => esc(pg.title)).replace(/@@DESC@@/g, () => esc(pg.desc)).replace(/@@URL@@/g, url).replace('@@TREE@@', () => pg.tree).replace('@@MAIN@@', () => main).replace('</head>', `${head}</head>`);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, html);
   };
   const q = new URLSearchParams();
   const pages = R.pages();
   for (const pg of pages) write(path.join(out, pg.path, 'index.html'), R.page({ seg: pg.seg, q }), SITE + pg.path);
-  write(path.join(out, '404.html'), R.page({ seg: ['404'], q }), `${SITE}/404.html`);
+  write(path.join(out, '404.html'), R.page({ seg: ['404'], q }), `${SITE}/404.html`, '<meta name="robots" content="noindex">\n');
   fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((pg) => `  <url><loc>${SITE}${pg.path}</loc></url>`).join('\n')}\n</urlset>\n`);
   fs.writeFileSync(path.join(out, 'data.js'), dataJs);
   fs.writeFileSync(path.join(out, 'catalog.json'), JSON.stringify(data, null, 1) + '\n');
