@@ -78,14 +78,14 @@
   const SNAP = '.h-logo, .still-box, .snap4';
   const snap = (t) => { t.style.height = ''; const h = t.getBoundingClientRect().height, s = Math.ceil(h / 4 - 1e-3) * 4; if (s - h > 0.01) t.style.height = s + 'px'; const c = t.firstElementChild; if (c && !c.dataset.snapped) { c.dataset.snapped = 1; snapRO.observe(c); } };
   const snapRO = new ResizeObserver((es) => es.forEach(({ target: t }) => snap(t.matches(SNAP) ? t : t.parentElement)));
-  // a recording made in each of nerd's themes follows the site's theme; only one that was playing plays on
-  const vidTheme = (v) => { const u = v.dataset[root.dataset.theme]; if (!u || v.getAttribute('src') === u) return; const on = !v.paused; v.src = u; if (on) v.play().catch(() => {}); };
+  // a recording made in each of nerd's themes follows the site's theme; only one that was playing plays on; a held one shows its first frame and its length
+  const vidTheme = (v) => { const u = v.dataset[root.dataset.theme]; if (!u || v.getAttribute('src') === u) return; const on = !v.paused, d = document.querySelector(`[data-dur="${v.id}"]`); if (d) d.textContent = ''; v.preload = 'metadata'; v.src = u; if (on) v.play().catch(() => {}); };
   function hydrate() {
     $$('#main [data-cast]').forEach(mount);
     // a video's own Pause button says what a click does; nothing moves for a visitor who asked for less motion
     $$('#main video[id]').forEach((v) => {
       const b = $(`[data-vid="${v.id}"][data-act="toggle"]`), set = () => { if (b) b.textContent = v.paused ? 'Play' : 'Pause'; };
-      vidTheme(v);
+      vidTheme(v); v.preload = 'metadata';
       const d = $(`[data-dur="${v.id}"]`), dur = () => { if (d && v.duration) d.textContent = Math.round(v.duration) + ' s'; };
       v.addEventListener('loadedmetadata', dur); dur();
       v.addEventListener('play', set); v.addEventListener('pause', set);

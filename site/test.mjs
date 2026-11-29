@@ -630,6 +630,7 @@ test('the home page is a nerd window of panes: install, the ways out in the log 
   const h = page(out, '/'), m = main(h);
   assert.equal(text(m.match(/<h1>(.*?)<\/h1>/)[1]), 'Shells. Agents. You decide.');
   assert.deepEqual([...m.matchAll(/<section class="hp [^"]*"[^>]*><span class="pt">(.*?)<\/span>/g)].map((x) => text(x[1])), ['logo', 'install', 'recording', 'agents', 'isolation', 'daemon.log', 'plugins', 'messages', 'sessions', 'menu', 'search', 'limits', 'start']);
+  assert.match(m, /<video id="demo"(?![^>]*autoplay)[^>]* controls preload="none"/, 'as served the recording does not start and has the browser\'s controls');
   for (const k of ['dark', 'light']) assert.ok(fs.existsSync(path.join(out, m.match(new RegExp(`<video id="demo"[^>]* data-${k}="/([^"]+)"`))[1])), `the ${k} theme has its own recording`);
   assert.deepEqual([...m.matchAll(/<button class="btn sm" data-vid="demo" data-act="(\w+)">(.*?)<\/button>/g)].map((x) => `${x[1]} ${x[2]}`), ['toggle Pause', 'restart Restart'], 'the recording can be paused and restarted');
   assert.deepEqual([...m.matchAll(/<div data-egress="[^"]*"><span class="f">(.*?)<\/span>/g)].map((x) => text(x[1])), ['git clone', 'release check:', 'remote: ssh', 'plugin … proxy:', 'pane N proxy:', 'link opened', 'copied', 'message … via inbox:']);
