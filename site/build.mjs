@@ -91,10 +91,10 @@ export function markdown(src) {
     } else if (ul || ol) {
       if (para.length) flush();
       const tag = ul ? 'ul' : 'ol', [, indent, t] = ul || ol;
-      // an indented item belongs to the item above it: one level of nesting
-      if (list && indent.length >= 2) { const up = list.items.at(-1); (up.sub ||= { tag, items: [] }).items.push({ t }); continue; }
+      // an item indented further than its list's first item belongs to the item above it: one level of nesting
+      if (list && indent.length >= list.indent + 2) { const up = list.items.at(-1); (up.sub ||= { tag, items: [] }).items.push({ t }); continue; }
       if (list && list.tag !== tag) flush();
-      list = list || { tag, items: [] };
+      list = list || { tag, items: [], indent: indent.length };
       list.items.push({ t });
     } else if (!l.trim()) {
       flush();

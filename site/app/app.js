@@ -229,8 +229,8 @@
     }
     if (t.dataset.vid) {
       const v = document.getElementById(t.dataset.vid); if (!v) return;
-      if (t.dataset.act === 'toggle') { if (v.paused) v.play(); else v.pause(); }
-      else { v.currentTime = 0; v.play(); }
+      if (t.dataset.act === 'toggle') { if (v.paused) v.play().catch(() => {}); else v.pause(); }
+      else { v.currentTime = 0; v.play().catch(() => {}); }
       return;
     }
     if (t.dataset.pl) {

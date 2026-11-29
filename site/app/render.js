@@ -254,7 +254,7 @@
           <dt>review</dt><dd>${esc(v.mark)}: ${esc((MARK[v.mark] || ['', ''])[1].replace(/^\w+: /, ''))}</dd>
           ${v.pr ? `<dt>pull request</dt><dd><a href="${esc(v.pr)}" rel="noopener">${esc(v.pr.replace(/^.*\/pull\//, '#'))} in the catalog</a></dd>` : ''}
         </dl>
-        <p class="note">The checks’ full output is in the catalog repository’s Actions, in the run that listed the release.</p>
+        <p class="note">The checks’ full output is in the catalog repository’s Actions, in the run that listed the release, for as long as GitHub keeps it (about 90 days).</p>
         <p><a href="/plugins/review/">How review works</a></p>`;
     }
     function pluginView(rt) {

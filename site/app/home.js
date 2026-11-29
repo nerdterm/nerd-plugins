@@ -36,12 +36,12 @@
     const plugP = pane('w2', 'plugins', `${all.length} in the catalog`, 'They ask first', `${rows(plugins.map((p) => [`<a href="${pluginHref(p)}">${esc(p.name)}</a>`, esc(p.summary)]))}
       <p>A plugin shows what it may do before you install it. <a href="/plugins/">The catalog</a></p>`);
     const msgP = pane('w2', 'messages', '', 'Agents talk to each other', `<pre><span class="t">claude</span> <span class="f">→</span> <span class="t">codex</span>   <span class="q">delivered</span>\n<span class="t">codex</span>  <span class="f">→</span> <span class="t">claude</span>  <span class="q">delivered</span></pre>
-      <p>Under limits and routes that only you change.</p>`);
+      <p>Under fixed limits, and routes that only nerd’s own windows change while it runs.</p>`);
     const sessP = pane('w2', 'sessions', '', 'The layout comes back', `<pre class="q box">┌─────────┬────────┐\n│ <span class="t">claude</span>  │ <span class="t">codex</span>  │\n├─────────┴────────┤\n│ <span class="t">zsh</span> ~/code       │\n└──────────────────┘</pre>
       <p>Close the window or restart the Mac. The layout, folders and pane text come back; running programs do not.</p>`);
     const menuP = pane('w2', 'menu', '', 'Everything by mouse', `<div class="hp-menu"><div>Settings…</div><div class="on">Plugins…</div><div>Servers…</div></div>
       <p>Every action is in a menu. Keys only repeat them.</p>`);
-    const findP = pane('w2', 'search', '', 'Find anything', `<div class="hp-find">/ <b>cargo test</b></div>${rows([['pane', 'claude'], ['line', 'test result: ok'], ['file', 'tests/release.rs']])}
+    const findP = pane('w2', 'search', '', 'Find anything', `<div class="hp-find"><b>cargo test</b></div>${rows([['pane', 'claude'], ['line', 'test result: ok'], ['file', 'tests/release.rs']])}
       <p>A pane, a command, a setting, a plugin, a file, or a line a pane printed earlier.</p>`);
     const limP = pane('w3', 'limits', '', 'What nerd does not do', `<ul class="hp-lim"><li><b>macOS only.</b> Apple Silicon for the prebuilt binary.</li><li><b>A pane is not isolated until you say so.</b></li><li><b>A plugin can read most of your files,</b> as any program you run.</li></ul>`);
     const startP = pane('w3', 'start', '', 'Run it in a project', `<pre><span class="q">$</span> <span class="t">cd ~/code/my-project</span>\n<span class="q">$</span> <span class="t">nerd</span></pre>

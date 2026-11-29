@@ -73,6 +73,8 @@ function fixtureCatalog() {
 }
 
 test('markdown keeps no html of its own and no link but http', () => {
+  assert.equal(markdown('  - a\n  - b'), '<ul><li>a</li><li>b</li></ul>', 'a list indented as a whole is one flat list');
+  assert.equal(markdown('- a\n  - b\n- c'), '<ul><li>a<ul><li>b</li></ul></li><li>c</li></ul>', 'an item indented past its list is nested');
   const html = markdown('# Hi <script>alert(1)</script>\n\n<img src=x onerror=alert(1)>\n\n[a](javascript:alert(1)) [b](https://example.com/x) [c](data:text/html,x)\n\n```\n<b>code</b>\n```\n\n| a | b |\n|---|---|\n| <i>1</i> | `2` |');
   assert.ok(!html.includes('<script') && !html.includes('<img') && !html.includes('<i>'), html);
   assert.ok(html.includes('&lt;script&gt;') && html.includes('&lt;img src=x onerror=alert(1)&gt;'), html);
@@ -706,7 +708,7 @@ test('the Review tab shows each release as the catalog has it and invents no che
   assert.ok(links.includes('https://github.com/nerdterm/alpha/commit/' + B));
   assert.ok(links.includes('https://github.com/nerdterm/nerd-plugins/pull/7'), 'the catalog pull request, when the history names one');
   assert.ok(links.includes('/plugins/alpha/review/?r=v1.0.0'), 'another release is the same page with its tag in the query');
-  assert.match(t, /The checks’ full output is in the catalog repository’s Actions, in the run that listed the release\./);
+  assert.match(t, /The checks’ full output is in the catalog repository’s Actions, in the run that listed the release, for as long as GitHub keeps it \(about 90 days\)\./);
   assert.ok(!/example|OSV|GuardDog|YARA|Gitleaks|lockfile|sandbox trial|sample/i.test(t) && !/class="(rcpt|rc)"/.test(info), t);
   assert.match(info, /<a class="btn" href="\/plugins\/alpha\/review\/\?r=v1\.1\.0" aria-pressed="true">/);
   assert.match(text(main(page(out, '/plugins/alpha/releases/'))), /What each release may do, version by version/);
