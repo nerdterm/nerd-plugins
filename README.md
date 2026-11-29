@@ -134,16 +134,18 @@ it. It needs `git` and `nerd`: what each plugin may do and the newest nerd versi
 out of nerd (`<!-- egress:… -->`) that the home page does not draw. It writes one file per page, each complete without a script (`/`, `/install/`, `/docs/<page>/`,
 `/security/`, `/changelog/`, `/plugins/`, `/plugins/all/`, `/plugins/<name>/` with its `review/`, `releases/` and
 `related/` tabs, `/authors/<owner>/`, the site's own pages, and `404.html`), `sitemap.xml` listing them all, `catalog.json`,
-each plugin's `demo.cast` under `casts/`, and `data.js`, what the browser's conveniences (the theme, the search, the list's
+each plugin's `demo.cast` under `casts/`, `install.sh` copied unchanged from nerd's repository (the install command
+pipes it into `sh`), and `data.js`, what the browser's conveniences (the theme, the search, the list's
 filters) read. The pages about nerd are rendered from nerd's README.md, `docs/*.md` (except the contributors' rules,
 `menus.md` and `releasing.md`), `CHANGELOG.md` and `SECURITY.md`, so they say what nerd's repository says. A plugin cannot be
 called `all`, `why`, `review` or `add`: those are pages under `/plugins/`, and the build stops.
 How the site is designed, and the checks a visible change passes, are in `site/DESIGN.md`. The page loads
 nothing from elsewhere at view time (its Content-Security-Policy allows only its own files), uses the system's
 fonts, and vendors asciinema-player (Apache-2.0) for recordings. The logo in `site/brand/` is nerd's, copied
-unchanged from nerd's repository.
+unchanged from nerd's repository; the two recordings beside it (`nerd-demo.mp4` and `nerd-demo-light.mp4`, nerd in its
+dark and in its light theme) are made for the home page, which shows the one of the page's theme.
 
-Nothing on the site is kept by hand except `featured` and `official.json`; the rest is derived:
+Nothing about a plugin is kept by hand except `featured` and `official.json`; the rest is derived:
 
 - the day a plugin was added: the first commit of `plugins/<name>.json`; its releases: every tag that file has held,
   each with the day of the commit that first held it, and the review mark and risk at that commit;
@@ -171,3 +173,7 @@ signature checked against the pinned release keys, and stops when the installed 
 reaches the site with the next run. `git`, `node` and `gtar` (GNU tar, which `actions/upload-pages-artifact` uses on
 macOS) are the runner's. The deploy job runs on a GitHub-hosted Linux runner with only
 `pages: write` and `id-token: write`; the repository's Pages source is GitHub Actions.
+
+`.github/workflows/install-sh.yml` checks, daily at 05:41 UTC, after every successful run of `pages` and when the maintainer runs it by hand, that the `install.sh`
+nerdterm.dev serves is byte for byte the `install.sh` of nerd's latest release tag. It reads only public data and
+changes nothing; a red run is the alarm.
