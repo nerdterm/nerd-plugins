@@ -55,6 +55,10 @@ Other agents are recognised by name, and their state is read from what they prin
 ## Usage
 <!-- summary: The mouse, the keys and every command. -->
 
+### Open in editor
+
+A text file opens in nerd's own editor beside the tree.
+
 ### Updating
 
 After installing a new version, a card says **Update available**.
