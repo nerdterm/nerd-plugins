@@ -43,13 +43,15 @@
       <p>Every action is in a menu. Keys only repeat them.</p>`);
     const findP = pane('w2', 'search', '', 'Find anything', `<div class="hp-find"><b>cargo test</b></div>${rows([['pane', 'claude'], ['line', 'test result: ok'], ['file', 'tests/release.rs']])}
       <p>A pane, a command, a setting, a plugin, a file, or a line a pane printed earlier.</p>`);
-    const limP = pane('w3', 'limits', '', 'What nerd does not do', `<ul class="hp-lim"><li><b>macOS only.</b> Apple Silicon for the prebuilt binary.</li><li><b>A pane is not isolated until you say so.</b></li><li><b>A plugin can read most of your files,</b> as any program you run.</li></ul>`);
-    const startP = pane('w3', 'start', '', 'Run it in a project', `<pre><span class="q">$</span> <span class="t">cd ~/code/my-project</span>\n<span class="q">$</span> <span class="t">nerd</span></pre>
+    const filesP = pane('w2', 'files', '', 'Edit beside the agent', `<pre class="q box">┌──────────┬───────────────┐\n│ <span class="t">src/</span>     │ <span class="q">1</span> <span class="t">fn main() {</span> │\n│ <span class="t">main.rs</span> <span class="t">✎</span>│ <span class="q">2</span> <span class="t">    run();</span>  │\n│ <span class="t">README.md</span>│ <span class="q">3</span> <span class="t">}</span>           │\n└──────────┴───────────────┘</pre>
+      <p>A file tree with git changes and previews. A text file opens in nerd’s own editor beside it; nvim or vim stay a choice. <a href="/docs/usage/#open-in-editor">Open in editor</a></p>`);
+    const limP = pane('w2', 'limits', '', 'What nerd does not do', `<ul class="hp-lim"><li><b>macOS only.</b> Apple Silicon for the prebuilt binary.</li><li><b>A pane is not isolated until you say so.</b></li><li><b>A plugin can read most of your files,</b> as any program you run.</li></ul>`);
+    const startP = pane('w2', 'start', '', 'Run it in a project', `<pre><span class="q">$</span> <span class="t">cd ~/code/my-project</span>\n<span class="q">$</span> <span class="t">nerd</span></pre>
       <p>Then, with the mouse: right-click for a new pane, start an agent in it.</p>
       <p class="hp-links"><a href="/docs/">Read the docs</a><a href="/plugins/">Browse the catalog</a><a href="/install/">Install</a><a href="/changelog/">Changelog</a></p>`);
 
     const html = `<section class="frame fill home-pane"><h2 class="t">home</h2><div class="home"><div class="home-in h7"><div class="hps">
-      ${logoP}${installP}${recP}${agentsP}${isoP}${logP}${plugP}${msgP}${sessP}${menuP}${findP}${limP}${startP}
+      ${logoP}${installP}${recP}${agentsP}${isoP}${logP}${plugP}${msgP}${sessP}${menuP}${findP}${filesP}${limP}${startP}
     </div></div></div></section>`;
     return { html };
   };

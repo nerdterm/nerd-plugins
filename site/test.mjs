@@ -248,7 +248,7 @@ test('nerd\'s docs build the same site from one README or from a README with doc
   assert.equal(split.egress.length, 10);
   assert.deepEqual([(one.lede.match(/<li>/g) || []).length, (split.lede.match(/<li>/g) || []).length], [6, 4]);
   const page = (s) => split.docs.find((p) => p.slug === s);
-  assert.deepEqual(page('usage').subs.map((x) => x.slug), ['keys', 'updating']);
+  assert.deepEqual(page('usage').subs.map((x) => x.slug), ['keys', 'open-in-editor', 'updating']);
   assert.match(page('usage').html, /<h3 id="updating">/);
   // each section carries its own words, lowercased and without markup, for the search field
   // a page also carries its own text: before its first section, or all of it when it has none
@@ -257,7 +257,7 @@ test('nerd\'s docs build the same site from one README or from a README with doc
   // the search field cleans its words as the build cleans the text, so "nerdterm.dev" and "⌥+O" match
   const clean = String.raw`/[^\p{L}\p{N}…⌥⌃⌘-]+/gu`;
   assert.ok(fs.readFileSync(new URL('./app/app.js', import.meta.url), 'utf8').includes(clean) && fs.readFileSync(new URL('./build.mjs', import.meta.url), 'utf8').includes(clean), 'one cleaning for the text and the words');
-  assert.deepEqual(page('usage').subs.map((x) => x.t), ['every key repeats a menu item', 'after installing a new version a card says update available programs in panes can message each other see messages between agents']);
+  assert.deepEqual(page('usage').subs.map((x) => x.t), ['every key repeats a menu item', 'a text file opens in nerd s own editor beside the tree', 'after installing a new version a card says update available programs in panes can message each other see messages between agents']);
   assert.equal(page('plugins').title, 'Plugins', 'a docs/ page is titled by its own # line');
   // links in docs/ are relative to docs/
   const t = page('troubleshooting').html;
@@ -631,7 +631,7 @@ test('the home page is a nerd window of panes: install, the ways out in the log 
   const { out } = sites();
   const h = page(out, '/'), m = main(h);
   assert.equal(text(m.match(/<h1>(.*?)<\/h1>/)[1]), 'Shells. Agents. You decide.');
-  assert.deepEqual([...m.matchAll(/<section class="hp [^"]*"[^>]*><span class="pt">(.*?)<\/span>/g)].map((x) => text(x[1])), ['logo', 'install', 'recording', 'agents', 'isolation', 'daemon.log', 'plugins', 'messages', 'sessions', 'menu', 'search', 'limits', 'start']);
+  assert.deepEqual([...m.matchAll(/<section class="hp [^"]*"[^>]*><span class="pt">(.*?)<\/span>/g)].map((x) => text(x[1])), ['logo', 'install', 'recording', 'agents', 'isolation', 'daemon.log', 'plugins', 'messages', 'sessions', 'menu', 'search', 'files', 'limits', 'start']);
   assert.match(m, /<div class="hp-recbox"><video id="demo"[^>]* controls autoplay muted loop playsinline[^>]*><\/video><div class="noshot" role="img" aria-label="nerd: paused">/, 'the recording starts by itself, has the browser\'s controls as served, and the logo placeholder for when it is not playing');
   for (const k of ['dark', 'light']) assert.ok(fs.existsSync(path.join(out, m.match(new RegExp(`<video id="demo"[^>]* data-${k}="/([^"]+)"`))[1])), `the ${k} theme has its own recording`);
   assert.deepEqual([...m.matchAll(/<button class="btn sm" data-vid="demo" data-act="(\w+)">(.*?)<\/button>/g)].map((x) => `${x[1]} ${x[2]}`), ['toggle Pause', 'restart Restart'], 'the recording can be paused and restarted');
