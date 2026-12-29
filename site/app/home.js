@@ -2,7 +2,7 @@
 // the register in README "What leaves nerd".
 (() => {
   // README "What leaves nerd" marks each way out <!-- egress:name -->; each has its line or pane here (build.mjs checks)
-  const EGRESS = { 'git-fetch': 'git', 'release-check': 'release', ssh: 'ssh', 'plugin-network': 'proxy', 'pane-network': 'panenet', link: 'link', clipboard: 'clip', 'agent-inbox': 'inbox', pane: 'prog', 'sandbox-off': 'key' };
+  const EGRESS = { 'git-fetch': 'git', 'release-check': 'release', brew: 'brew', ssh: 'ssh', 'plugin-network': 'proxy', 'pane-network': 'panenet', link: 'link', clipboard: 'clip', 'agent-inbox': 'inbox', pane: 'prog', 'sandbox-off': 'key' };
 
   (globalThis.NERD_HOMES ||= {}).home = (rt, api) => {
     const { esc, all, INSTALL, BREW, copyBtn, pluginHref, sketchHtml } = api;
@@ -29,7 +29,7 @@
       <p>The one that asks rises to the top. The answer stays yours, in the agent. <a href="/docs/quick-start/#supported-agents">Supported agents</a></p>`);
     const isoP = pane('w2', 'isolation', '', 'What a pane can reach', `<pre>Files\n  <span class="q">○</span> Everything\n  <span class="c">●</span> <span class="t">This folder only</span>\nNetwork\n  <span class="q">○</span> Open\n  <span class="c">●</span> <span class="t">Only these providers</span>\n  <span class="q">○</span> None</pre>
       <p>A pane runs as you until you narrow it.</p>`, eg('prog'));
-    const outs = [out('git', 'git clone', '…'), out('release', 'release check:', '…'), out('ssh', 'remote: ssh', '…'), out('proxy', 'plugin … proxy:', '…'),
+    const outs = [out('git', 'git clone', '…'), out('release', 'release check:', '…'), out('brew', 'release …:', 'running brew'), out('ssh', 'remote: ssh', '…'), out('proxy', 'plugin … proxy:', '…'),
       out('panenet', 'pane N proxy:', '…'), out('link', 'link opened', '…'), out('clip', 'copied', 'N characters'), out('inbox', 'message … via inbox:', 'delivered')];
     const logP = pane('w2', 'daemon.log', `${outs.length} ways out`, 'What leaves nerd', `<div class="hp-log">${outs.join('')}</div>
       <p${eg('key')}>The server has no network, unless its sandbox is off, and then every window says so. Each way out writes a line. <a href="/security/">Security</a></p>`);

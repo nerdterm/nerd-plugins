@@ -14,6 +14,7 @@ Each way out starts from something you do or approved, and writes a line to `dae
 |---|---|---|
 | <!-- egress:git-fetch --> `git` | You add a plugin. | `git clone …` |
 | <!-- egress:release-check --> `curl` to GitHub | You check for a new release. | `release check: …` |
+| <!-- egress:brew --> `brew` | You upgrade with Homebrew and it cannot install without the network. | `release …: …; running brew update and brew upgrade` |
 | <!-- egress:ssh --> `ssh` | You connect to another computer. | `remote: ssh …` |
 | <!-- egress:plugin-network --> A plugin with network | It runs. | `plugin … proxy: …` |
 | <!-- egress:pane-network --> A pane set to Only these providers | Its program starts. | `pane N proxy: …` |

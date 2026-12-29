@@ -245,7 +245,7 @@ test('nerd\'s docs build the same site from one README or from a README with doc
   // the README's Documentation list is not a page: the pages it links take its place, in its order
   assert.deepEqual(split.docs.map((p) => p.slug), ['installation', 'quick-start', 'requirements', 'limitations', 'usage', 'isolation', 'messages-between-agents', 'plugins', 'privacy-and-security', 'troubleshooting', 'uninstall', 'license']);
   assert.deepEqual([...split.egress].sort(), [...one.egress].sort(), 'the ways out are read from docs/privacy-and-security.md');
-  assert.equal(split.egress.length, 10);
+  assert.equal(split.egress.length, 11);
   assert.deepEqual([(one.lede.match(/<li>/g) || []).length, (split.lede.match(/<li>/g) || []).length], [6, 4]);
   const page = (s) => split.docs.find((p) => p.slug === s);
   assert.deepEqual(page('usage').subs.map((x) => x.slug), ['keys', 'open-in-editor', 'updating']);
@@ -635,9 +635,9 @@ test('the home page is a nerd window of panes: install, the ways out in the log 
   assert.match(m, /<div class="hp-recbox"><video id="demo"[^>]* controls autoplay muted loop playsinline[^>]*><\/video><div class="noshot" role="img" aria-label="nerd: paused">/, 'the recording starts by itself, has the browser\'s controls as served, and the logo placeholder for when it is not playing');
   for (const k of ['dark', 'light']) assert.ok(fs.existsSync(path.join(out, m.match(new RegExp(`<video id="demo"[^>]* data-${k}="/([^"]+)"`))[1])), `the ${k} theme has its own recording`);
   assert.deepEqual([...m.matchAll(/<button class="btn sm" data-vid="demo" data-act="(\w+)">(.*?)<\/button>/g)].map((x) => `${x[1]} ${x[2]}`), ['toggle Pause', 'restart Restart'], 'the recording can be paused and restarted');
-  assert.deepEqual([...m.matchAll(/<div data-egress="[^"]*"><span class="f">(.*?)<\/span>/g)].map((x) => text(x[1])), ['git clone', 'release check:', 'remote: ssh', 'plugin … proxy:', 'pane N proxy:', 'link opened', 'copied', 'message … via inbox:']);
+  assert.deepEqual([...m.matchAll(/<div data-egress="[^"]*"><span class="f">(.*?)<\/span>/g)].map((x) => text(x[1])), ['git clone', 'release check:', 'release …:', 'remote: ssh', 'plugin … proxy:', 'pane N proxy:', 'link opened', 'copied', 'message … via inbox:']);
   const markers = nerdDocs(nerdRepo).egress.sort();
-  assert.equal(markers.length, 10, 'the fixture README marks every way out nerd has');
+  assert.equal(markers.length, 11, 'the fixture README marks every way out nerd has');
   assert.deepEqual([...m.matchAll(/data-egress="([^"]+)"/g)].map((x) => x[1]).sort(), markers, 'every way out README marks has its line or pane on the page');
   assert.equal((m.match(/class="hp [^"]*\bdef\b/g) || []).length, 1, 'one pane is the active one at rest: install');
   assert.deepEqual([...h.matchAll(/<footer id="status">(.*?)<\/footer>/gs)].map((x) => text(x[1])), ['nerd 0.10.0GitHubSystemLightDark'], 'the theme switch is in the page, lit by theme.js before the first paint');
